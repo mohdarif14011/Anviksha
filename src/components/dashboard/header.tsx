@@ -10,10 +10,10 @@ export function DashboardHeader() {
   };
 
   return (
-    <header className="flex items-center justify-end">
+    <header className="flex items-center justify-start">
       <Button
         variant="ghost"
-        className="text-sm font-medium text-muted-foreground"
+        className="text-sm font-medium text-muted-foreground hover:bg-muted"
         onClick={handleLocationClick}
       >
         <MapPin className="mr-2 h-4 w-4" />
