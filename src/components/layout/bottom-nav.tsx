@@ -8,7 +8,7 @@ import { cn } from '@/lib/utils';
 const navItems = [
   { href: '/', label: 'Home', icon: Home },
   { href: '/ai-tasks', label: 'AI tasks', icon: Bot },
-  { href: '/devices', label: 'Device management', icon: List },
+  { href: '/devices', label: 'Devices', icon: List },
   { href: '/settings', label: 'Setting', icon: Settings },
 ];
 
