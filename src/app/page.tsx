@@ -17,8 +17,7 @@ export default function Home() {
             <DashboardHeader />
             <WeatherCard />
             <Card className="mt-4">
-              <CardHeader className="flex flex-row items-center justify-between">
-                <CardTitle>Sensor Data</CardTitle>
+              <CardHeader className="flex flex-row items-center justify-end">
                 <FarmSelector />
               </CardHeader>
               <CardContent>
