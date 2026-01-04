@@ -4,6 +4,7 @@ import { HealthAnalysis } from '@/components/dashboard/health-analysis';
 import { DeviceManagement } from '@/components/dashboard/device-management';
 import { mockSensorData } from '@/lib/mock-data';
 import { Thermometer, Droplets, Waves, Beaker, Wind } from 'lucide-react';
+import { WeatherCard } from '@/components/dashboard/weather-card';
 
 export default function Home() {
   return (
@@ -12,7 +13,8 @@ export default function Home() {
         <div className="no-scrollbar h-full w-full overflow-y-auto">
           <div className="p-4">
             <DashboardHeader />
-            <div className="grid grid-cols-2 gap-4">
+            <WeatherCard />
+            <div className="mt-4 grid grid-cols-2 gap-4">
               <SensorCard
                 title="Temperature"
                 icon={<Thermometer className="h-6 w-6" />}
