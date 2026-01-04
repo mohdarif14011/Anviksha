@@ -15,11 +15,11 @@ export default function Home() {
         <div className="no-scrollbar h-full w-full overflow-y-auto">
           <div className="p-4">
             <DashboardHeader />
-            <FarmSelector />
             <WeatherCard />
             <Card className="mt-4">
-              <CardHeader>
+              <CardHeader className="flex flex-row items-center justify-between">
                 <CardTitle>Sensor Data</CardTitle>
+                <FarmSelector />
               </CardHeader>
               <CardContent>
                 <div className="grid grid-cols-2 gap-4">
