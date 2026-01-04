@@ -17,8 +17,8 @@ export function SensorCard({ icon, title, value, unit, className }: SensorCardPr
         <div className="text-primary">{icon}</div>
       </div>
       <div>
-        <div className="text-xl font-bold">
-          {value} <span className="text-sm font-medium text-muted-foreground">{unit}</span>
+        <div className="text-lg font-bold">
+          {value} <span className="text-xs font-medium text-muted-foreground">{unit}</span>
         </div>
       </div>
     </div>

@@ -2,11 +2,20 @@ export type SensorData = {
   temperature: number;
   soilMoisture: number;
   phLevel: number;
-  npk: string;
+  npk: string; // This might be deprecated if we use individual nutrient values
+  nitrogen_actual: number; // in kg/ha
+  phosphorus_actual: number; // in kg/ha
+  potassium_actual: number; // in kg/ha
   electricalConductivity: number;
-  urea: number;
-  dap: number;
-  mop: number;
+  urea: number; // Mock percentage value, may be deprecated
+  dap: number; // Mock percentage value, may be deprecated
+  mop: number; // Mock percentage value, may be deprecated
+};
+
+export type CropRequirements = {
+  nitrogen_target: number; // in kg/ha
+  phosphorus_target: number; // in kg/ha
+  potassium_target: number; // in kg/ha
 };
 
 export type Device = {
