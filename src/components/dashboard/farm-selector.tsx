@@ -21,7 +21,7 @@ export function FarmSelector() {
 
   return (
     <Select value={selectedFarm} onValueChange={setSelectedFarm}>
-      <SelectTrigger className="w-[180px]">
+      <SelectTrigger className="w-full">
         <div className="flex items-center gap-2">
           <MapPin className="h-4 w-4" />
           <SelectValue placeholder="Select a farm" />
