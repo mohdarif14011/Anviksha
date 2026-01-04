@@ -70,10 +70,10 @@ export function WeatherCard() {
   }
 
   return (
-    <Card className="bg-secondary/50">
-      <CardContent className="p-4 space-y-4">
+    <Card className="bg-secondary/50 border-0 shadow-none">
+      <CardContent className="p-2 space-y-2">
         <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
-          <div className="flex w-full justify-between">
+          <div className="flex w-full justify-between gap-1">
             {weather.forecast.map((day) => (
               <DialogTrigger key={day.day} asChild>
                 <button
@@ -84,10 +84,9 @@ export function WeatherCard() {
                   )}
                 >
                   <span className="text-xs font-bold">{day.day}</span>
-                  <WeatherIcon condition={day.condition} className="h-6 w-6 my-1" />
+                  <WeatherIcon condition={day.condition} className="h-5 w-5 my-1" />
                   <div className="text-xs">
-                    <span>{day.highTemp}°</span>
-                    <span className="text-muted-foreground ml-1">{day.lowTemp}°</span>
+                    <span>{day.totalPrecipitation}mm</span>
                   </div>
                 </button>
               </DialogTrigger>
@@ -100,14 +99,14 @@ export function WeatherCard() {
                   Hourly Forecast for {selectedDay.day}
                 </DialogTitle>
                 <DialogDescription>
-                  Precipitation chances throughout the day.
+                  Precipitation (mm) throughout the day.
                 </DialogDescription>
               </DialogHeader>
               <div className="grid grid-cols-4 gap-4 text-center">
                 {selectedDay.hourly.map((hour) => (
                   <div key={hour.time} className="flex flex-col items-center p-2 rounded-lg bg-secondary">
                     <span className="text-sm font-medium">{hour.time}</span>
-                    <span className="text-lg font-bold">{hour.precipitation}%</span>
+                    <span className="text-lg font-bold">{hour.precipitation}mm</span>
                     <span className="text-xs text-muted-foreground">Precip.</span>
                   </div>
                 ))}

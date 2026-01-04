@@ -20,13 +20,14 @@ export type GetWeatherInput = z.infer<typeof GetWeatherInputSchema>;
 
 const HourlyForecastSchema = z.object({
   time: z.string().describe("Time of day in 'ha' format (e.g., '3am', '12pm')."),
-  precipitation: z.number().describe('Precipitation percentage (0-100).'),
+  precipitation: z.number().describe('Precipitation in mm.'),
 });
 
 const DailyWeatherSchema = z.object({
   day: z.string().describe("3-letter day of the week (e.g., 'Mon')."),
   highTemp: z.number().describe('High temperature in Celsius.'),
   lowTemp: z.number().describe('Low temperature in Celsius.'),
+  totalPrecipitation: z.number().describe('Total precipitation for the day in mm.'),
   condition: z.enum(['Sunny', 'Cloudy', 'Partly Cloudy', 'Rainy', 'Windy', 'Snowy']).describe('General weather condition.'),
   hourly: z.array(HourlyForecastSchema).describe('An 8-point hourly forecast for the day, in 3-hour intervals.'),
 });
@@ -65,10 +66,11 @@ const prompt = ai.definePrompt({
   - day: 3-letter day of the week (e.g., 'Mon').
   - highTemp: A realistic high temperature in Celsius.
   - lowTemp: A realistic low temperature in Celsius.
+  - totalPrecipitation: A realistic total precipitation for the day in mm.
   - condition: One of 'Sunny', 'Cloudy', 'Partly Cloudy', 'Rainy', 'Windy', 'Snowy'.
   - hourly: An array of 8 hourly forecast points, for every 3 hours, starting from 3am. Each point should include:
     - time: The time in 'ha' format (e.g., '3am', '6am', '9am', '12pm', '3pm', '6pm', '9pm', '12am').
-    - precipitation: A realistic precipitation percentage (0-100).
+    - precipitation: A realistic precipitation amount in mm for that 3-hour block.
 
   Use these exact days for the 7-day forecast:
   ${dates.map((d) => `- ${d.day}`).join('\n  ')}
@@ -95,19 +97,21 @@ const getWeatherFlow = ai.defineFlow(
         location: input.location,
         forecast: Array.from({ length: 7 }, (_, i) => {
           const date = addDays(today, i);
+          const totalPrecipitation = i * 5;
           return {
             day: format(date, 'E'),
             highTemp: 25 - i,
             lowTemp: 15 - i,
-            condition: i % 3 === 0 ? 'Partly Cloudy' : i % 2 === 0 ? 'Sunny' : 'Cloudy',
+            totalPrecipitation: totalPrecipitation,
+            condition: i % 3 === 0 ? 'Partly Cloudy' : i % 2 === 0 ? 'Sunny' : 'Rainy',
             hourly: [
-              { time: '3am', precipitation: i * 2 },
-              { time: '6am', precipitation: i * 2 + 5 },
-              { time: '9am', precipitation: i * 2 + 10 },
-              { time: '12pm', precipitation: i * 2 + 15 },
-              { time: '3pm', precipitation: i * 2 + 10 },
-              { time: '6pm', precipitation: i * 2 + 5 },
-              { time: '9pm', precipitation: i * 2 },
+              { time: '3am', precipitation: totalPrecipitation * 0.1 },
+              { time: '6am', precipitation: totalPrecipitation * 0.2 },
+              { time: '9am', precipitation: totalPrecipitation * 0.3 },
+              { time: '12pm', precipitation: totalPrecipitation * 0.2 },
+              { time: '3pm', precipitation: totalPrecipitation * 0.1 },
+              { time: '6pm', precipitation: totalPrecipitation * 0.1 },
+              { time: '9pm', precipitation: 0 },
               { time: '12am', precipitation: 0 },
             ],
           };
