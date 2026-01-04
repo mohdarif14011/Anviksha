@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from 'react';
 import { getWeather, type GetWeatherOutput, type DailyWeather } from '@/ai/flows/get-weather-flow';
-import { Loader2 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Card, CardContent } from '@/components/ui/card';
 import { WeatherIcon } from '@/components/icons/weather-icon';
@@ -14,6 +13,7 @@ import {
   DialogTrigger,
   DialogDescription,
 } from '@/components/ui/dialog';
+import { Skeleton } from '@/components/ui/skeleton';
 
 export function WeatherCard() {
   const [weather, setWeather] = useState<GetWeatherOutput | null>(null);
@@ -49,10 +49,16 @@ export function WeatherCard() {
 
   if (isLoading) {
     return (
-      <Card>
-        <CardContent className="p-4">
-          <div className="flex h-[120px] items-center justify-center">
-            <Loader2 className="h-8 w-8 animate-spin text-primary" />
+      <Card className="bg-secondary/50 border-0 shadow-none">
+        <CardContent className="p-2">
+          <div className="flex justify-between gap-1">
+            {Array.from({ length: 7 }).map((_, i) => (
+              <div key={i} className="flex flex-1 flex-col items-center gap-1 rounded-lg p-1">
+                <Skeleton className="h-4 w-6" />
+                <Skeleton className="h-5 w-5 rounded-full" />
+                <Skeleton className="h-4 w-8" />
+              </div>
+            ))}
           </div>
         </CardContent>
       </Card>
