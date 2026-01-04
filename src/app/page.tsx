@@ -3,7 +3,7 @@ import { SensorCard } from '@/components/dashboard/sensor-card';
 import { HealthAnalysis } from '@/components/dashboard/health-analysis';
 import { DeviceManagement } from '@/components/dashboard/device-management';
 import { mockSensorData } from '@/lib/mock-data';
-import { Thermometer, Droplets, Waves, Beaker, Wind } from 'lucide-react';
+import { Thermometer, Waves, Beaker, Zap, FlaskConical } from 'lucide-react';
 import { WeatherCard } from '@/components/dashboard/weather-card';
 
 export default function Home() {
@@ -23,13 +23,6 @@ export default function Home() {
                 description="Ambient air temperature"
               />
               <SensorCard
-                title="Humidity"
-                icon={<Droplets className="h-6 w-6" />}
-                value={mockSensorData.humidity}
-                unit="%"
-                description="Relative air humidity"
-              />
-              <SensorCard
                 title="Soil Moisture"
                 icon={<Waves className="h-6 w-6" />}
                 value={mockSensorData.soilMoisture}
@@ -44,11 +37,18 @@ export default function Home() {
                 description="Acidity/alkalinity of the soil"
               />
               <SensorCard
-                title="Wind Speed"
-                icon={<Wind className="h-6 w-6" />}
-                value={mockSensorData.wind}
-                unit="km/h"
-                description="Affects transpiration"
+                title="NPK"
+                icon={<FlaskConical className="h-6 w-6" />}
+                value={mockSensorData.npk}
+                unit=""
+                description="N-P-K nutrient levels"
+              />
+              <SensorCard
+                title="Conductivity"
+                icon={<Zap className="h-6 w-6" />}
+                value={mockSensorData.electricalConductivity}
+                unit="mS/cm"
+                description="Electrical conductivity"
                 className="col-span-2"
               />
             </div>

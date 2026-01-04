@@ -3,10 +3,10 @@ import { PlaceHolderImages } from '@/lib/placeholder-images';
 
 export const mockSensorData: SensorData = {
   temperature: 22,
-  humidity: 65,
   soilMoisture: 45,
   phLevel: 6.8,
-  wind: 5,
+  npk: '10-10-10',
+  electricalConductivity: 1.2,
 };
 
 const cameraImage = PlaceHolderImages.find(img => img.id === 'camera-1');

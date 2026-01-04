@@ -1,9 +1,9 @@
 export type SensorData = {
   temperature: number;
-  humidity: number;
   soilMoisture: number;
   phLevel: number;
-  wind: number;
+  npk: string;
+  electricalConductivity: number;
 };
 
 export type Device = {

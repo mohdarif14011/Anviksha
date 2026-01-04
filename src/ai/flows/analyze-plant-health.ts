@@ -13,10 +13,10 @@ import {z} from 'genkit';
 
 const AnalyzePlantHealthInputSchema = z.object({
   temperature: z.number().describe('Temperature in Celsius.'),
-  humidity: z.number().describe('Humidity percentage.'),
   soilMoisture: z.number().describe('Soil moisture level (0-100).'),
   phLevel: z.number().describe('pH level of the soil.'),
-  wind: z.number().describe('Wind speed in km/h.'),
+  npk: z.string().describe('NPK (Nitrogen-Phosphorus-Potassium) levels.'),
+  electricalConductivity: z.number().describe('Electrical conductivity in mS/cm.'),
 });
 
 export type AnalyzePlantHealthInput = z.infer<typeof AnalyzePlantHealthInputSchema>;
@@ -40,10 +40,10 @@ const prompt = ai.definePrompt({
 
 Sensor Data:
 Temperature: {{temperature}}°C
-Humidity: {{humidity}}%
 Soil Moisture: {{soilMoisture}}%
 pH Level: {{phLevel}}
-Wind Speed: {{wind}} km/h
+NPK: {{npk}}
+Electrical Conductivity: {{electricalConductivity}} mS/cm
 
 Respond in the following format:
 Overall Health: [Overall health status]
