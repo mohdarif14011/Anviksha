@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import {
   Card,
   CardContent,
@@ -18,9 +18,17 @@ import {
   Droplets,
   Waves,
   Pencil,
+  Loader,
+  CalendarDays,
+  Droplet,
 } from 'lucide-react';
 import type { CropInfo } from '@/lib/types';
 import { CropInfoForm } from '@/components/ai-tasks/crop-info-form';
+import { getIrrigationRecommendation, type IrrigationRecommendationOutput } from '@/ai/flows/get-irrigation-recommendation-flow';
+import { mockSensorData } from '@/lib/mock-data';
+import { getWeather, type GetWeatherOutput } from '@/ai/flows/get-weather-flow';
+import { Skeleton } from '@/components/ui/skeleton';
+import { format } from 'date-fns';
 
 const cropInfoItems = [
   {
@@ -55,6 +63,129 @@ const cropInfoItems = [
   },
 ] as const;
 
+function IrrigationRecommendation({ cropInfo }: { cropInfo: CropInfo | null }) {
+  const [recommendation, setRecommendation] = useState<IrrigationRecommendationOutput | null>(null);
+  const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const fetchRecommendation = useCallback(async (currentCropInfo: CropInfo) => {
+    setIsLoading(true);
+    setError(null);
+    try {
+      // 1. Fetch weather
+      const weather = await getWeather({ location: 'Weilburg, Germany' });
+      if (!weather || !weather.forecast) {
+        throw new Error('Could not fetch weather data.');
+      }
+
+      // 2. Prepare inputs for the AI flow
+      const input = {
+        cropInfo: {
+          cropType: currentCropInfo.cropType,
+          cropStage: currentCropInfo.cropStage,
+          soilType: currentCropInfo.soilType,
+          irrigationMethod: currentCropInfo.irrigationMethod,
+        },
+        sensorData: {
+          soilMoisture: mockSensorData.soilMoisture,
+          soilTemperature: mockSensorData.soilTemperature,
+        },
+        weatherForecast: weather.forecast.map(day => ({
+          day: day.day,
+          highTemp: day.highTemp,
+          humidity: day.humidity,
+          totalPrecipitation: day.totalPrecipitation,
+        })),
+      };
+
+      // 3. Get recommendation
+      const result = await getIrrigationRecommendation(input);
+      setRecommendation(result);
+
+    } catch (e) {
+      console.error(e);
+      setError('Failed to generate irrigation recommendation. Please try again later.');
+    } finally {
+      setIsLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (cropInfo) {
+      fetchRecommendation(cropInfo);
+    }
+  }, [cropInfo, fetchRecommendation]);
+
+  const placeholderText = "Please fill out your crop and field information above to receive AI-powered recommendations.";
+
+  if (!cropInfo) {
+    return <p className="text-muted-foreground">{placeholderText}</p>;
+  }
+
+  if (isLoading) {
+    return (
+      <div className="space-y-4">
+        <Skeleton className="h-4 w-2/3" />
+        <Skeleton className="h-4 w-full" />
+        <Skeleton className="h-4 w-full" />
+        <div className="flex gap-4 pt-4">
+            <Skeleton className="h-16 w-1/2" />
+            <Skeleton className="h-16 w-1/2" />
+        </div>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+        <div className="text-destructive text-center p-4 border border-destructive/50 rounded-lg">
+            <p>{error}</p>
+            <Button onClick={() => cropInfo && fetchRecommendation(cropInfo)} variant="link">Try again</Button>
+        </div>
+    );
+  }
+
+  if (recommendation) {
+    return (
+        <div className="space-y-4">
+            <p className="leading-relaxed">{recommendation.recommendation}</p>
+            <div className="grid grid-cols-2 gap-4 pt-2">
+                <Card>
+                    <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                        <CardTitle className="text-sm font-medium">Next Irrigation</CardTitle>
+                        <CalendarDays className="h-4 w-4 text-muted-foreground" />
+                    </CardHeader>
+                    <CardContent>
+                        <div className="text-2xl font-bold">
+                            {format(new Date(recommendation.nextIrrigationDate), "MMM dd")}
+                        </div>
+                        <p className="text-xs text-muted-foreground">
+                            {format(new Date(recommendation.nextIrrigationDate), "EEEE")}
+                        </p>
+                    </CardContent>
+                </Card>
+                 <Card>
+                    <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                        <CardTitle className="text-sm font-medium">Water Amount</CardTitle>
+                        <Droplet className="h-4 w-4 text-muted-foreground" />
+                    </CardHeader>
+                    <CardContent>
+                        <div className="text-2xl font-bold">
+                            {recommendation.waterAmountLiters}
+                        </div>
+                        <p className="text-xs text-muted-foreground">
+                            Liters / hectare
+                        </p>
+                    </CardContent>
+                </Card>
+            </div>
+        </div>
+    );
+  }
+
+  return null;
+}
+
 export default function AiTasksPage() {
   const [cropInfo, setCropInfo] = useState<CropInfo | null>(null);
   const [isFormOpen, setIsFormOpen] = useState(false);
@@ -62,9 +193,10 @@ export default function AiTasksPage() {
 
   useEffect(() => {
     // In a real app, this would be loaded from localStorage or an API
-    // For now, we simulate a first-time user
-    const hasSeenForm = localStorage.getItem('hasSeenAiTasksForm');
-    if (!hasSeenForm) {
+    const savedCropInfo = localStorage.getItem('cropInfo');
+    if (savedCropInfo) {
+      setCropInfo(JSON.parse(savedCropInfo));
+    } else {
       setIsFormOpen(true);
       setIsInitialSetup(true);
     }
@@ -72,9 +204,9 @@ export default function AiTasksPage() {
 
   const handleFormSave = (data: CropInfo) => {
     setCropInfo(data);
+    localStorage.setItem('cropInfo', JSON.stringify(data));
     setIsFormOpen(false);
     if(isInitialSetup) {
-      localStorage.setItem('hasSeenAiTasksForm', 'true');
       setIsInitialSetup(false);
     }
   };
@@ -85,7 +217,6 @@ export default function AiTasksPage() {
     if (isInitialSetup && !open) {
       // If the user closes the initial setup form without saving,
       // we still mark it as seen so it doesn't pop up again.
-      localStorage.setItem('hasSeenAiTasksForm', 'true');
       setIsInitialSetup(false);
     }
   }
@@ -165,9 +296,7 @@ export default function AiTasksPage() {
               </CardDescription>
             </CardHeader>
             <CardContent>
-              <p className={!cropInfo ? 'text-muted-foreground' : ''}>
-                {cropInfo ? 'Your AI-powered irrigation schedule will be displayed here soon.' : placeholderText}
-              </p>
+              <IrrigationRecommendation cropInfo={cropInfo} />
             </CardContent>
           </Card>
         </TabsContent>

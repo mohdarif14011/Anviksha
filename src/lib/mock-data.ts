@@ -13,6 +13,7 @@ export const mockSensorData: SensorData = {
   urea: 75, // Original mock percentage
   dap: 60, // Original mock percentage
   mop: 85, // Original mock percentage
+  soilTemperature: 25, // in Celsius
 };
 
 export const mockCropRequirements: CropRequirements = {

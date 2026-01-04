@@ -27,6 +27,7 @@ const DailyWeatherSchema = z.object({
   day: z.string().describe("3-letter day of the week (e.g., 'Mon')."),
   highTemp: z.number().describe('High temperature in Celsius.'),
   lowTemp: z.number().describe('Low temperature in Celsius.'),
+  humidity: z.number().describe('Average humidity percentage for the day.'),
   totalPrecipitation: z.number().describe('Total precipitation for the day in mm.'),
   condition: z.enum(['Sunny', 'Cloudy', 'Partly Cloudy', 'Rainy', 'Windy', 'Snowy']).describe('General weather condition.'),
   hourly: z.array(HourlyForecastSchema).describe('An 8-point hourly forecast for the day, in 3-hour intervals.'),
@@ -66,6 +67,7 @@ const prompt = ai.definePrompt({
   - day: 3-letter day of the week (e.g., 'Mon').
   - highTemp: A realistic high temperature in Celsius.
   - lowTemp: A realistic low temperature in Celsius.
+  - humidity: A realistic average humidity percentage for the day.
   - totalPrecipitation: A realistic total precipitation for the day in mm.
   - condition: One of 'Sunny', 'Cloudy', 'Partly Cloudy', 'Rainy', 'Windy', 'Snowy'.
   - hourly: An array of 8 hourly forecast points, for every 3 hours, starting from 3am. Each point should include:
@@ -102,6 +104,7 @@ const getWeatherFlow = ai.defineFlow(
             day: format(date, 'E'),
             highTemp: 25 - i,
             lowTemp: 15 - i,
+            humidity: 60 + i * 2,
             totalPrecipitation: totalPrecipitation,
             condition: i % 3 === 0 ? 'Partly Cloudy' : i % 2 === 0 ? 'Sunny' : 'Rainy',
             hourly: [

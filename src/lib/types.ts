@@ -10,6 +10,7 @@ export type SensorData = {
   urea: number; // Mock percentage value, may be deprecated
   dap: number; // Mock percentage value, may be deprecated
   mop: number; // Mock percentage value, may be deprecated
+  soilTemperature: number;
 };
 
 export type CropRequirements = {
