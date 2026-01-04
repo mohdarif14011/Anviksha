@@ -35,14 +35,6 @@ export function HealthAnalysis() {
             <CardTitle>AI Health Analysis</CardTitle>
             <CardDescription>Get AI-powered insights into your plant's health.</CardDescription>
           </div>
-          <Button onClick={handleAnalysis} disabled={isLoading}>
-            {isLoading ? (
-              <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-            ) : (
-              <Sparkles className="mr-2 h-4 w-4" />
-            )}
-            Analyze Now
-          </Button>
         </div>
       </CardHeader>
       <CardContent>
@@ -77,6 +69,14 @@ export function HealthAnalysis() {
             <p>Click "Analyze Now" to get a report from our AI assistant.</p>
           </div>
         )}
+        <Button onClick={handleAnalysis} disabled={isLoading} className="w-full mt-4">
+          {isLoading ? (
+            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+          ) : (
+            <Sparkles className="mr-2 h-4 w-4" />
+          )}
+          AI Recommendation
+        </Button>
       </CardContent>
     </Card>
   );
