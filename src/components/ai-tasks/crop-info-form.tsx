@@ -48,12 +48,12 @@ interface CropInfoFormProps {
   isInitialSetup: boolean;
 }
 
-const cropTypeOptions = ['Corn', 'Wheat', 'Soybeans', 'Rice', 'Potatoes', 'Cotton', 'Sugarcane', 'Barley'];
-const cropStageOptions = ['Planting', 'Germination', 'Vegetative', 'Flowering', 'Harvest'];
-const soilTypeOptions = ['Loamy', 'Sandy', 'Clay', 'Silty', 'Peaty', 'Chalky'];
-const irrigationMethodOptions = ['Drip', 'Sprinkler', 'Flood', 'Furrow', 'Center Pivot'];
-const waterSourceOptions = ['Well', 'River', 'Canal', 'Reservoir', 'Rainwater Harvesting'];
-const fieldSizeUnitOptions = ['Acres', 'Hectares', 'Square Meters'];
+const cropTypeOptions = ['Corn', 'Wheat', 'Soybeans', 'Rice', 'Potatoes', 'Cotton', 'Sugarcane', 'Barley', 'Grapes', 'Apples', 'Tomatoes', 'Lettuce'];
+const cropStageOptions = ['Planting', 'Germination', 'Vegetative', 'Flowering', 'Fruiting', 'Ripening', 'Harvest', 'Dormant'];
+const soilTypeOptions = ['Loamy', 'Sandy', 'Clay', 'Silty', 'Peaty', 'Chalky', 'Gravelly', 'Laterite'];
+const irrigationMethodOptions = ['Drip', 'Sprinkler', 'Flood', 'Furrow', 'Center Pivot', 'Sub-irrigation', 'Manual'];
+const waterSourceOptions = ['Well', 'River', 'Canal', 'Reservoir', 'Rainwater Harvesting', 'Municipal Supply', 'Pond'];
+const fieldSizeUnitOptions = ['Acres', 'Hectares', 'Square Meters', 'Square Feet'];
 
 export function CropInfoForm({
   isOpen,
@@ -202,7 +202,7 @@ export function CropInfoForm({
                     <FormControl>
                       <SelectTrigger>
                         <SelectValue placeholder="Select a soil type" />
-                      </Trigger>
+                      </SelectTrigger>
                     </FormControl>
                     <SelectContent>
                       {soilTypeOptions.map((option) => (
@@ -224,7 +224,7 @@ export function CropInfoForm({
                     <FormControl>
                       <SelectTrigger>
                         <SelectValue placeholder="Select an irrigation method" />
-                      </Trigger>
+                      </SelectTrigger>
                     </FormControl>
                     <SelectContent>
                       {irrigationMethodOptions.map((option) => (
@@ -246,7 +246,7 @@ export function CropInfoForm({
                     <FormControl>
                       <SelectTrigger>
                         <SelectValue placeholder="Select a water source" />
-                      </Trigger>
+                      </SelectTrigger>
                     </FormControl>
                     <SelectContent>
                       {waterSourceOptions.map((option) => (
