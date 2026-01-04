@@ -7,6 +7,9 @@ export const mockSensorData: SensorData = {
   phLevel: 6.8,
   npk: '10-10-10',
   electricalConductivity: 1.2,
+  urea: 75,
+  dap: 60,
+  mop: 85,
 };
 
 const cameraImage = PlaceHolderImages.find(img => img.id === 'camera-1');

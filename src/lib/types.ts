@@ -4,6 +4,9 @@ export type SensorData = {
   phLevel: number;
   npk: string;
   electricalConductivity: number;
+  urea: number;
+  dap: number;
+  mop: number;
 };
 
 export type Device = {

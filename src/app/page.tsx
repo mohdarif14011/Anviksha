@@ -6,7 +6,8 @@ import { mockSensorData } from '@/lib/mock-data';
 import { Thermometer, Waves, Beaker, Zap, FlaskConical } from 'lucide-react';
 import { WeatherCard } from '@/components/dashboard/weather-card';
 import { FarmSelector } from '@/components/dashboard/farm-selector';
-import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
+import { Card, CardHeader, CardContent } from '@/components/ui/card';
+import { ProgressCard } from '@/components/dashboard/progress-card';
 
 export default function Home() {
   return (
@@ -53,6 +54,11 @@ export default function Home() {
                     unit="mS/cm"
                     className="col-span-2"
                   />
+                </div>
+                <div className="mt-4 space-y-3 border-t pt-4">
+                  <ProgressCard title="Urea" value={mockSensorData.urea} />
+                  <ProgressCard title="DAP" value={mockSensorData.dap} />
+                  <ProgressCard title="MOP" value={mockSensorData.mop} />
                 </div>
               </CardContent>
             </Card>
