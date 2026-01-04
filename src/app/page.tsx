@@ -9,7 +9,7 @@ export default function Home() {
   return (
     <main className="flex min-h-screen items-center justify-center bg-gray-100 dark:bg-gray-900">
       <div className="relative h-[812px] w-[375px] overflow-hidden rounded-[40px] bg-background shadow-2xl">
-        <div className="h-full w-full overflow-y-auto">
+        <div className="no-scrollbar h-full w-full overflow-y-auto">
           <div className="p-4">
             <DashboardHeader />
             <div className="grid grid-cols-2 gap-4">
