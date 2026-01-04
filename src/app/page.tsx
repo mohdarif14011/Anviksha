@@ -12,15 +12,15 @@ import { ProgressCard } from '@/components/dashboard/progress-card';
 export default function Home() {
   return (
     <div className="bg-background min-h-screen">
-      <div className="p-4 space-y-4">
+      <div className="p-2 space-y-2">
         <DashboardHeader />
         <WeatherCard />
         <Card>
-          <CardHeader>
+          <CardHeader className="p-2">
             <FarmSelector />
           </CardHeader>
-          <CardContent>
-            <div className="grid grid-cols-2 gap-4">
+          <CardContent className="p-2 pt-0">
+            <div className="grid grid-cols-2 gap-2">
               <SensorCard
                 title="Temperature"
                 icon={<Thermometer className="h-6 w-6" />}
@@ -53,7 +53,7 @@ export default function Home() {
                 className="col-span-2"
               />
             </div>
-            <div className="mt-4 grid grid-cols-1 sm:grid-cols-3 gap-4 border-t pt-4">
+            <div className="mt-2 grid grid-cols-1 sm:grid-cols-3 gap-2 border-t pt-2">
               <ProgressCard title="Urea" value={mockSensorData.urea} />
               <ProgressCard title="DAP" value={mockSensorData.dap} />
               <ProgressCard title="MOP" value={mockSensorData.mop} />
