@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { MapPin, Clock } from 'lucide-react';
+import { Clock } from 'lucide-react';
 import { format } from 'date-fns';
 
 export function DashboardHeader() {
@@ -25,10 +25,6 @@ export function DashboardHeader() {
           Verdant Vista
         </h1>
         <div className="flex flex-col space-y-1 text-xs text-muted-foreground">
-          <div className="flex items-center space-x-1.5">
-            <MapPin className="h-3 w-3" />
-            <span>Greenhouse 1, Oakland, CA</span>
-          </div>
           {currentTime && (
             <div className="flex items-center space-x-1.5">
               <Clock className="h-3 w-3" />
