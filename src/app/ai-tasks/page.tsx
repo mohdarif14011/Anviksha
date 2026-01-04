@@ -80,6 +80,7 @@ export default function AiTasksPage() {
   };
 
   const handleFormOpenChange = (open: boolean) => {
+    // Allow closing the form even during initial setup
     setIsFormOpen(open);
     if (isInitialSetup && !open) {
       // If the user closes the initial setup form without saving,

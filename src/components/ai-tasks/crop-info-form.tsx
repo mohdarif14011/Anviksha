@@ -10,7 +10,6 @@ import {
   DialogTitle,
   DialogDescription,
   DialogFooter,
-  DialogClose,
 } from '@/components/ui/dialog';
 import {
   Form,
@@ -138,4 +137,28 @@ export function CropInfoForm({
                     <Input placeholder="e.g., Drip" {...field} />
                   </FormControl>
                   <FormMessage />
-                </I'm sorry, but an internal error occurred. Please try again.
+                </FormItem>
+              )}
+            />
+             <FormField
+              control={form.control}
+              name="waterSource"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Water Source</FormLabel>
+                  <FormControl>
+                    <Input placeholder="e.g., Well" {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <DialogFooter>
+              <Button type="submit">Save</Button>
+            </DialogFooter>
+          </form>
+        </Form>
+      </DialogContent>
+    </Dialog>
+  );
+}
