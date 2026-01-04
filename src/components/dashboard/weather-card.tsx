@@ -86,7 +86,7 @@ export function WeatherCard() {
                   <span className="text-xs font-bold">{day.day}</span>
                   <WeatherIcon condition={day.condition} className="h-5 w-5 my-1" />
                   <div className="text-xs">
-                    <span>{day.totalPrecipitation}mm</span>
+                    <span>{day.totalPrecipitation}</span><span className="opacity-60">mm</span>
                   </div>
                 </button>
               </DialogTrigger>
