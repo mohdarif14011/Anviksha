@@ -5,17 +5,18 @@ import { MapPin, Clock } from 'lucide-react';
 import { format } from 'date-fns';
 
 export function DashboardHeader() {
-  const [currentTime, setCurrentTime] = useState(new Date());
+  const [currentTime, setCurrentTime] = useState<Date | null>(null);
 
   useEffect(() => {
+    setCurrentTime(new Date());
     const timer = setInterval(() => {
       setCurrentTime(new Date());
     }, 1000);
     return () => clearInterval(timer);
   }, []);
 
-  const formattedDate = format(currentTime, 'MMM d, yyyy');
-  const formattedTime = format(currentTime, 'h:mm a');
+  const formattedDate = currentTime ? format(currentTime, 'MMM d, yyyy') : 'Loading...';
+  const formattedTime = currentTime ? format(currentTime, 'h:mm a') : '';
 
   return (
     <header className="mb-6">
@@ -28,12 +29,14 @@ export function DashboardHeader() {
             <MapPin className="h-3 w-3" />
             <span>Greenhouse 1, Oakland, CA</span>
           </div>
-          <div className="flex items-center space-x-1.5">
-            <Clock className="h-3 w-3" />
-            <span>
-              {formattedDate} | {formattedTime}
-            </span>
-          </div>
+          {currentTime && (
+            <div className="flex items-center space-x-1.5">
+              <Clock className="h-3 w-3" />
+              <span>
+                {formattedDate} | {formattedTime}
+              </span>
+            </div>
+          )}
         </div>
       </div>
     </header>

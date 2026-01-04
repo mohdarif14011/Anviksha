@@ -10,7 +10,7 @@ export function WeatherCard() {
   const [weather, setWeather] = useState<GetWeatherOutput | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [currentTime, setCurrentTime] = useState(new Date());
+  const [currentTime, setCurrentTime] = useState<Date | null>(null);
 
   useEffect(() => {
     const fetchWeather = async () => {
@@ -30,12 +30,13 @@ export function WeatherCard() {
   }, []);
 
   useEffect(() => {
+    setCurrentTime(new Date());
     const timer = setInterval(() => setCurrentTime(new Date()), 1000);
     return () => clearInterval(timer);
   }, []);
 
-  const formattedDate = format(currentTime, 'E, d MMM yyyy');
-  const formattedTime = format(currentTime, 'h:mm a');
+  const formattedDate = currentTime ? format(currentTime, 'E, d MMM yyyy') : '';
+  const formattedTime = currentTime ? format(currentTime, 'h:mm a') : '';
 
   const getWeatherIcon = (condition: string) => {
     const lowerCaseCondition = condition.toLowerCase();
@@ -72,10 +73,12 @@ export function WeatherCard() {
                         <MapPin className="h-4 w-4" />
                         <span>{weather.location}</span>
                     </div>
-                    <div className="text-right text-sm text-muted-foreground">
-                        <div>{formattedDate}</div>
-                        <div>{formattedTime}</div>
-                    </div>
+                    {currentTime && (
+                      <div className="text-right text-sm text-muted-foreground">
+                          <div>{formattedDate}</div>
+                          <div>{formattedTime}</div>
+                      </div>
+                    )}
                 </div>
             </div>
             <div className="flex items-center space-x-4">
