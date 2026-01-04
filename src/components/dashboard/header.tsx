@@ -13,7 +13,7 @@ export function DashboardHeader() {
     <header className="flex items-center justify-start">
       <Button
         variant="ghost"
-        className="text-sm font-medium text-muted-foreground hover:bg-muted"
+        className="text-sm font-medium text-muted-foreground hover:bg-muted hover:text-foreground"
         onClick={handleLocationClick}
       >
         <MapPin className="mr-2 h-4 w-4" />
