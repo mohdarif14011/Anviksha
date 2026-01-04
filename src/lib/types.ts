@@ -26,3 +26,12 @@ export type Device = {
   location: string;
   imageUrl?: string;
 };
+
+export type CropInfo = {
+  cropType: string;
+  cropStage: string;
+  fieldSize: string;
+  soilType: string;
+  irrigationMethod: string;
+  waterSource: string;
+};
