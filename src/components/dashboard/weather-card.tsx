@@ -1,7 +1,6 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { Card, CardContent } from '@/components/ui/card';
 import {
   getWeather,
   type GetWeatherOutput,
@@ -10,6 +9,7 @@ import {
 import { Loader2, Sun, CloudRain, Droplets, MapPin, Thermometer } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { format } from 'date-fns';
+import { Card, CardContent } from '@/components/ui/card';
 
 export function WeatherCard() {
   const [weather, setWeather] = useState<GetWeatherOutput | null>(null);
@@ -35,11 +35,10 @@ export function WeatherCard() {
 
   if (isLoading) {
     return (
-      <Card className="mt-4">
+      <Card className="mt-4 border-none shadow-none bg-transparent">
         <CardContent className="p-4">
-          <div className="flex h-[150px] items-center justify-center">
+          <div className="flex h-[120px] items-center justify-center">
             <Loader2 className="h-8 w-8 animate-spin text-primary" />
-            <p className="ml-4 text-muted-foreground">Loading weather...</p>
           </div>
         </CardContent>
       </Card>
@@ -48,7 +47,7 @@ export function WeatherCard() {
 
   if (error || !weather) {
     return (
-      <Card className="mt-4">
+      <Card className="mt-4 border-none shadow-none bg-transparent">
         <CardContent className="p-4">
           <p className="text-center text-destructive">{error || 'No weather data available.'}</p>
         </CardContent>
@@ -59,48 +58,30 @@ export function WeatherCard() {
   const todayDay = format(new Date(), 'E');
 
   return (
-    <Card className="mt-4 bg-background">
-      <CardContent className="p-4">
-        <div className="mb-4 flex items-center justify-between text-sm text-muted-foreground">
-          <div className="flex items-center space-x-1.5">
-            <MapPin className="h-4 w-4" />
-            <span>{weather.location}</span>
-          </div>
-          {weather.forecast.find(d => d.day === todayDay) && (
-            <div className="flex items-center space-x-1.5">
-              <Thermometer className="h-4 w-4" />
-              <span>
-                {weather.forecast.find(d => d.day === todayDay)?.temperature}°C -{' '}
-                {weather.forecast.find(d => d.day === todayDay)?.condition}
-              </span>
-            </div>
-          )}
-        </div>
-
-        <div className="no-scrollbar flex w-full space-x-2 overflow-x-auto">
-          {weather.forecast.map((day) => (
-            <div
-              key={day.day}
-              className={cn(
-                'flex min-w-[80px] cursor-pointer flex-col items-center rounded-lg border-2 p-3 text-center transition-colors',
-                day.day === todayDay ? 'border-primary bg-primary/10' : 'border-transparent bg-secondary'
-              )}
-            >
-              <span className="text-sm font-bold">{day.day}</span>
-              <div className="mt-2 space-y-2 text-xs">
-                <div className="flex items-center gap-1.5 text-blue-500">
-                  <Droplets className="h-4 w-4" />
-                  <span>{day.precipitation}%</span>
-                </div>
-                <div className="flex items-center gap-1.5 text-yellow-500">
-                  <Sun className="h-4 w-4" />
-                  <span>{day.sunlight} hrs</span>
-                </div>
+    <div className="mt-4">
+      <div className="flex justify-between space-x-1">
+        {weather.forecast.map((day) => (
+          <div
+            key={day.day}
+            className={cn(
+              'flex flex-1 flex-col items-center rounded-lg p-2 text-center transition-colors',
+              day.day === todayDay ? 'bg-primary/10' : 'bg-secondary'
+            )}
+          >
+            <span className="text-xs font-bold">{day.day}</span>
+            <div className="mt-2 space-y-1 text-[10px]">
+              <div className="flex items-center gap-1 text-blue-500">
+                <Droplets className="h-3 w-3" />
+                <span>{day.precipitation}%</span>
+              </div>
+              <div className="flex items-center gap-1 text-yellow-500">
+                <Sun className="h-3 w-3" />
+                <span>{day.sunlight}h</span>
               </div>
             </div>
-          ))}
-        </div>
-      </CardContent>
-    </Card>
+          </div>
+        ))}
+      </div>
+    </div>
   );
 }
