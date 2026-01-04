@@ -65,7 +65,7 @@ export function CropInfoForm({
   }
 
   return (
-    <Dialog open={isOpen} onOpenChange={isInitialSetup ? () => {} : onOpenChange}>
+    <Dialog open={isOpen} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-[425px]">
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
@@ -138,30 +138,4 @@ export function CropInfoForm({
                     <Input placeholder="e.g., Drip" {...field} />
                   </FormControl>
                   <FormMessage />
-                </FormItem>
-              )}
-            />
-             <FormField
-              control={form.control}
-              name="waterSource"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Water Source</FormLabel>
-                  <FormControl>
-                    <Input placeholder="e.g., Well" {...field} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-
-            <DialogFooter>
-              {!isInitialSetup && <DialogClose asChild><Button type="button" variant="secondary">Cancel</Button></DialogClose>}
-              <Button type="submit">{isInitialSetup ? 'Proceed' : 'Save Changes'}</Button>
-            </DialogFooter>
-          </form>
-        </Form>
-      </DialogContent>
-    </Dialog>
-  );
-}
+                </I'm sorry, but an internal error occurred. Please try again.
