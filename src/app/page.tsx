@@ -6,23 +6,23 @@ import { mockSensorData } from '@/lib/mock-data';
 import { Thermometer, Waves, Beaker, Zap, FlaskConical } from 'lucide-react';
 import { WeatherCard } from '@/components/dashboard/weather-card';
 import { FarmSelector } from '@/components/dashboard/farm-selector';
-import { Card, CardHeader, CardContent } from '@/components/ui/card';
+import { Card, CardHeader, CardContent, CardTitle } from '@/components/ui/card';
 import { ProgressCard } from '@/components/dashboard/progress-card';
 
 export default function Home() {
   return (
-    <main className="flex min-h-screen items-center justify-center bg-gray-100 dark:bg-gray-900">
-      <div className="relative h-[812px] w-[375px] overflow-hidden rounded-[40px] bg-background shadow-2xl">
-        <div className="no-scrollbar h-full w-full overflow-y-auto">
-          <div className="p-4">
-            <DashboardHeader />
+    <div className="bg-gray-100 dark:bg-gray-900">
+      <div className="container mx-auto max-w-6xl p-4 sm:p-6 lg:p-8">
+        <DashboardHeader />
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <div className="lg:col-span-2 space-y-6">
             <WeatherCard />
-            <Card className="mt-4">
+            <Card>
               <CardHeader>
                 <FarmSelector />
               </CardHeader>
               <CardContent>
-                <div className="grid grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                   <SensorCard
                     title="Temperature"
                     icon={<Thermometer className="h-6 w-6" />}
@@ -52,24 +52,23 @@ export default function Home() {
                     icon={<Zap className="h-6 w-6" />}
                     value={mockSensorData.electricalConductivity}
                     unit="mS/cm"
-                    className="col-span-2"
+                    className="sm:col-span-2 lg:col-span-1"
                   />
                 </div>
-                <div className="mt-4 space-y-3 border-t pt-4">
+                <div className="mt-4 grid grid-cols-1 sm:grid-cols-3 gap-4 border-t pt-4">
                   <ProgressCard title="Urea" value={mockSensorData.urea} />
                   <ProgressCard title="DAP" value={mockSensorData.dap} />
                   <ProgressCard title="MOP" value={mockSensorData.mop} />
                 </div>
               </CardContent>
             </Card>
-
-            <div className="mt-6 space-y-6">
-              <HealthAnalysis />
-              <DeviceManagement />
-            </div>
+            <HealthAnalysis />
+          </div>
+          <div className="lg:col-span-1">
+            <DeviceManagement />
           </div>
         </div>
       </div>
-    </main>
+    </div>
   );
 }
