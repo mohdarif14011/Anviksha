@@ -70,11 +70,11 @@ export function WeatherCard() {
           >
             <span className="text-xs font-bold">{day.day}</span>
             <div className="mt-2 space-y-1 text-[10px]">
-              <div className="flex items-center gap-1 text-blue-500">
+              <div className="flex items-center gap-1 text-muted-foreground">
                 <Droplets className="h-3 w-3" />
                 <span>{day.precipitation}%</span>
               </div>
-              <div className="flex items-center gap-1 text-yellow-500">
+              <div className="flex items-center gap-1 text-muted-foreground">
                 <Sun className="h-3 w-3" />
                 <span>{day.sunlight}h</span>
               </div>
