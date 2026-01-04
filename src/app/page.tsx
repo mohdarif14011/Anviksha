@@ -28,35 +28,30 @@ export default function Home() {
                     icon={<Thermometer className="h-6 w-6" />}
                     value={mockSensorData.temperature}
                     unit="°C"
-                    description="Ambient air temperature"
                   />
                   <SensorCard
                     title="Soil Moisture"
                     icon={<Waves className="h-6 w-6" />}
                     value={mockSensorData.soilMoisture}
                     unit="%"
-                    description="Moisture at root zone"
                   />
                   <SensorCard
                     title="Soil pH"
                     icon={<Beaker className="h-6 w-6" />}
                     value={mockSensorData.phLevel}
                     unit="pH"
-                    description="Soil acidity/alkalinity"
                   />
                   <SensorCard
                     title="NPK"
                     icon={<FlaskConical className="h-6 w-6" />}
                     value={mockSensorData.npk}
                     unit=""
-                    description="N-P-K nutrient levels"
                   />
                   <SensorCard
                     title="Conductivity"
                     icon={<Zap className="h-6 w-6" />}
                     value={mockSensorData.electricalConductivity}
                     unit="mS/cm"
-                    description="Electrical conductivity"
                     className="col-span-2"
                   />
                 </div>
