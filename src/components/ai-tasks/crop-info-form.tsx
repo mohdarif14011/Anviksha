@@ -19,6 +19,13 @@ import {
   FormLabel,
   FormMessage,
 } from '@/components/ui/form';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import type { CropInfo } from '@/lib/types';
@@ -26,7 +33,8 @@ import type { CropInfo } from '@/lib/types';
 const formSchema = z.object({
   cropType: z.string().min(1, 'Crop type is required.'),
   cropStage: z.string().min(1, 'Crop stage is required.'),
-  fieldSize: z.string().min(1, 'Field size is required.'),
+  fieldSizeValue: z.string().min(1, 'Field size is required.'),
+  fieldSizeUnit: z.string().min(1, 'Unit is required.'),
   soilType: z.string().min(1, 'Soil type is required.'),
   irrigationMethod: z.string().min(1, 'Irrigation method is required.'),
   waterSource: z.string().min(1, 'Water source is required.'),
@@ -40,6 +48,13 @@ interface CropInfoFormProps {
   isInitialSetup: boolean;
 }
 
+const cropTypeOptions = ['Corn', 'Wheat', 'Soybeans', 'Rice', 'Potatoes', 'Cotton', 'Sugarcane', 'Barley'];
+const cropStageOptions = ['Planting', 'Germination', 'Vegetative', 'Flowering', 'Harvest'];
+const soilTypeOptions = ['Loamy', 'Sandy', 'Clay', 'Silty', 'Peaty', 'Chalky'];
+const irrigationMethodOptions = ['Drip', 'Sprinkler', 'Flood', 'Furrow', 'Center Pivot'];
+const waterSourceOptions = ['Well', 'River', 'Canal', 'Reservoir', 'Rainwater Harvesting'];
+const fieldSizeUnitOptions = ['Acres', 'Hectares', 'Square Meters'];
+
 export function CropInfoForm({
   isOpen,
   onOpenChange,
@@ -47,20 +62,41 @@ export function CropInfoForm({
   initialData,
   isInitialSetup,
 }: CropInfoFormProps) {
-  const form = useForm<z.infer<typeof formSchema>>({
-    resolver: zodResolver(formSchema),
-    defaultValues: initialData || {
+  const getDefaultValues = () => {
+    if (initialData) {
+      const [value, unit] = initialData.fieldSize.split(' ');
+      return {
+        ...initialData,
+        fieldSizeValue: value || '',
+        fieldSizeUnit: unit || 'Acres',
+      };
+    }
+    return {
       cropType: '',
       cropStage: '',
-      fieldSize: '',
+      fieldSizeValue: '',
+      fieldSizeUnit: 'Acres',
       soilType: '',
       irrigationMethod: '',
       waterSource: '',
-    },
+    };
+  };
+
+  const form = useForm<z.infer<typeof formSchema>>({
+    resolver: zodResolver(formSchema),
+    defaultValues: getDefaultValues(),
   });
 
   function onSubmit(values: z.infer<typeof formSchema>) {
-    onSave(values);
+    const cropInfo: CropInfo = {
+      cropType: values.cropType,
+      cropStage: values.cropStage,
+      fieldSize: `${values.fieldSizeValue} ${values.fieldSizeUnit}`,
+      soilType: values.soilType,
+      irrigationMethod: values.irrigationMethod,
+      waterSource: values.waterSource,
+    };
+    onSave(cropInfo);
   }
 
   return (
@@ -81,9 +117,18 @@ export function CropInfoForm({
               render={({ field }) => (
                 <FormItem>
                   <FormLabel>Crop Type</FormLabel>
-                  <FormControl>
-                    <Input placeholder="e.g., Wheat" {...field} />
-                  </FormControl>
+                  <Select onValueChange={field.onChange} defaultValue={field.value}>
+                    <FormControl>
+                      <SelectTrigger>
+                        <SelectValue placeholder="Select a crop" />
+                      </SelectTrigger>
+                    </FormControl>
+                    <SelectContent>
+                      {cropTypeOptions.map((option) => (
+                        <SelectItem key={option} value={option}>{option}</SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
                   <FormMessage />
                 </FormItem>
               )}
@@ -94,35 +139,77 @@ export function CropInfoForm({
               render={({ field }) => (
                 <FormItem>
                   <FormLabel>Crop Stage</FormLabel>
-                  <FormControl>
-                    <Input placeholder="e.g., Vegetative" {...field} />
-                  </FormControl>
+                   <Select onValueChange={field.onChange} defaultValue={field.value}>
+                    <FormControl>
+                      <SelectTrigger>
+                        <SelectValue placeholder="Select a stage" />
+                      </SelectTrigger>
+                    </FormControl>
+                    <SelectContent>
+                      {cropStageOptions.map((option) => (
+                        <SelectItem key={option} value={option}>{option}</SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
                   <FormMessage />
                 </FormItem>
               )}
             />
-            <FormField
-              control={form.control}
-              name="fieldSize"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Field Size</FormLabel>
-                  <FormControl>
-                    <Input placeholder="e.g., 10 acres" {...field} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
+
+            <div className="grid grid-cols-3 gap-2 items-end">
+              <FormField
+                control={form.control}
+                name="fieldSizeValue"
+                render={({ field }) => (
+                  <FormItem className="col-span-2">
+                    <FormLabel>Field Size</FormLabel>
+                    <FormControl>
+                      <Input type="number" placeholder="e.g., 10" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+               <FormField
+                control={form.control}
+                name="fieldSizeUnit"
+                render={({ field }) => (
+                  <FormItem>
+                     <Select onValueChange={field.onChange} defaultValue={field.value}>
+                      <FormControl>
+                        <SelectTrigger>
+                          <SelectValue placeholder="Unit" />
+                        </SelectTrigger>
+                      </FormControl>
+                      <SelectContent>
+                        {fieldSizeUnitOptions.map((option) => (
+                          <SelectItem key={option} value={option}>{option}</SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </FormItem>
+                )}
+              />
+            </div>
+
             <FormField
               control={form.control}
               name="soilType"
               render={({ field }) => (
                 <FormItem>
                   <FormLabel>Soil Type</FormLabel>
-                  <FormControl>
-                    <Input placeholder="e.g., Loamy" {...field} />
-                  </FormControl>
+                  <Select onValueChange={field.onChange} defaultValue={field.value}>
+                    <FormControl>
+                      <SelectTrigger>
+                        <SelectValue placeholder="Select a soil type" />
+                      </Trigger>
+                    </FormControl>
+                    <SelectContent>
+                      {soilTypeOptions.map((option) => (
+                        <SelectItem key={option} value={option}>{option}</SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
                   <FormMessage />
                 </FormItem>
               )}
@@ -133,9 +220,18 @@ export function CropInfoForm({
               render={({ field }) => (
                 <FormItem>
                   <FormLabel>Irrigation Method</FormLabel>
-                  <FormControl>
-                    <Input placeholder="e.g., Drip" {...field} />
-                  </FormControl>
+                  <Select onValueChange={field.onChange} defaultValue={field.value}>
+                    <FormControl>
+                      <SelectTrigger>
+                        <SelectValue placeholder="Select an irrigation method" />
+                      </Trigger>
+                    </FormControl>
+                    <SelectContent>
+                      {irrigationMethodOptions.map((option) => (
+                        <SelectItem key={option} value={option}>{option}</SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
                   <FormMessage />
                 </FormItem>
               )}
@@ -146,9 +242,18 @@ export function CropInfoForm({
               render={({ field }) => (
                 <FormItem>
                   <FormLabel>Water Source</FormLabel>
-                  <FormControl>
-                    <Input placeholder="e.g., Well" {...field} />
-                  </FormControl>
+                   <Select onValueChange={field.onChange} defaultValue={field.value}>
+                    <FormControl>
+                      <SelectTrigger>
+                        <SelectValue placeholder="Select a water source" />
+                      </Trigger>
+                    </FormControl>
+                    <SelectContent>
+                      {waterSourceOptions.map((option) => (
+                        <SelectItem key={option} value={option}>{option}</SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
                   <FormMessage />
                 </FormItem>
               )}
