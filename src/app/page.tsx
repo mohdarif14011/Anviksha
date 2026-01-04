@@ -3,7 +3,7 @@ import { SensorCard } from '@/components/dashboard/sensor-card';
 import { HealthAnalysis } from '@/components/dashboard/health-analysis';
 import { DeviceManagement } from '@/components/dashboard/device-management';
 import { mockSensorData } from '@/lib/mock-data';
-import { Thermometer, Waves, Beaker, Zap, FlaskConical } from 'lucide-react';
+import { Thermometer, Waves, Beaker, FlaskConical } from 'lucide-react';
 import { WeatherCard } from '@/components/dashboard/weather-card';
 import { FarmSelector } from '@/components/dashboard/farm-selector';
 import { Card, CardHeader, CardContent } from '@/components/ui/card';

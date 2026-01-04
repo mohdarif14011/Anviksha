@@ -1,15 +1,24 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { MapPin } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 
 export function DashboardHeader() {
+  const handleLocationClick = () => {
+    // In a real app, this would open a location search/modal or use geolocation
+    alert('Set your location');
+  };
+
   return (
-    <header className="mb-6">
-      <div className="flex flex-col items-start">
-        <h1 className="mb-1 font-headline text-2xl font-bold text-foreground">
-          Verdant Vista
-        </h1>
-      </div>
+    <header className="flex items-center justify-end">
+      <Button
+        variant="ghost"
+        className="text-sm font-medium text-muted-foreground"
+        onClick={handleLocationClick}
+      >
+        <MapPin className="mr-2 h-4 w-4" />
+        <span>Weilburg, Germany</span>
+      </Button>
     </header>
   );
 }
