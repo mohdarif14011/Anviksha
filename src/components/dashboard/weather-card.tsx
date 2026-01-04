@@ -63,28 +63,30 @@ export function WeatherCard() {
         <CardTitle>Weekly Forecast</CardTitle>
       </CardHeader>
       <CardContent>
-        <div className="flex justify-between space-x-1">
-          {weather.forecast.map((day) => (
-            <div
-              key={day.day}
-              className={cn(
-                'flex flex-1 flex-col items-center rounded-lg p-2 text-center transition-colors',
-                day.day === todayDay ? 'bg-primary/10' : 'bg-secondary'
-              )}
-            >
-              <span className="text-xs font-bold">{day.day}</span>
-              <div className="mt-2 space-y-1 text-[10px]">
-                <div className="flex items-center gap-1 text-muted-foreground">
-                  <Droplets className="h-3 w-3" />
-                  <span>{day.precipitation}%</span>
-                </div>
-                <div className="flex items-center gap-1 text-muted-foreground">
-                  <Sun className="h-3 w-3" />
-                  <span>{day.sunlight}h</span>
+        <div className="flex overflow-x-auto pb-2 no-scrollbar">
+          <div className="flex flex-nowrap gap-2">
+            {weather.forecast.map((day) => (
+              <div
+                key={day.day}
+                className={cn(
+                  'flex flex-col items-center rounded-lg p-2 text-center transition-colors flex-shrink-0 w-20',
+                  day.day === todayDay ? 'bg-primary/10' : 'bg-secondary'
+                )}
+              >
+                <span className="text-xs font-bold">{day.day}</span>
+                <div className="mt-2 space-y-1 text-[10px]">
+                  <div className="flex items-center gap-1 text-muted-foreground">
+                    <Droplets className="h-3 w-3" />
+                    <span>{day.precipitation}%</span>
+                  </div>
+                  <div className="flex items-center gap-1 text-muted-foreground">
+                    <Sun className="h-3 w-3" />
+                    <span>{day.sunlight}h</span>
+                  </div>
                 </div>
               </div>
-            </div>
-          ))}
+            ))}
+          </div>
         </div>
       </CardContent>
     </Card>
