@@ -60,7 +60,6 @@ export function WeatherCard() {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Weekly Forecast</CardTitle>
       </CardHeader>
       <CardContent>
         <div className="flex overflow-x-auto pb-2 no-scrollbar">
