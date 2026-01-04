@@ -18,13 +18,17 @@ const GetWeatherInputSchema = z.object({
 
 export type GetWeatherInput = z.infer<typeof GetWeatherInputSchema>;
 
+const HourlyForecastSchema = z.object({
+  time: z.string().describe("Time of day in 'ha' format (e.g., '3am', '12pm')."),
+  precipitation: z.number().describe('Precipitation percentage (0-100).'),
+});
+
 const DailyWeatherSchema = z.object({
   day: z.string().describe("3-letter day of the week (e.g., 'Mon')."),
-  date: z.number().describe('Date of the month.'),
-  precipitation: z.number().describe('Precipitation percentage (0-100).'),
-  sunlight: z.number().describe('Hours of sunlight.'),
-  temperature: z.number().describe('Average temperature in Celsius for the day.'),
-  condition: z.string().describe('General weather condition (e.g., Sunny, Cloudy).'),
+  highTemp: z.number().describe('High temperature in Celsius.'),
+  lowTemp: z.number().describe('Low temperature in Celsius.'),
+  condition: z.enum(['Sunny', 'Cloudy', 'Partly Cloudy', 'Rainy', 'Windy', 'Snowy']).describe('General weather condition.'),
+  hourly: z.array(HourlyForecastSchema).describe('An 8-point hourly forecast for the day, in 3-hour intervals.'),
 });
 
 const GetWeatherOutputSchema = z.object({
@@ -32,6 +36,7 @@ const GetWeatherOutputSchema = z.object({
   forecast: z.array(DailyWeatherSchema).describe('A 7-day weather forecast.'),
 });
 
+export type HourlyForecast = z.infer<typeof HourlyForecastSchema>;
 export type DailyWeather = z.infer<typeof DailyWeatherSchema>;
 export type GetWeatherOutput = z.infer<typeof GetWeatherOutputSchema>;
 
@@ -55,16 +60,18 @@ const prompt = ai.definePrompt({
   prompt: `You are a weather API. Return a 7-day weather forecast for the given location: {{location}}.
   The forecast should start from today.
   Today is ${format(today, 'EEEE, MMMM d, yyyy')}.
-  The daily data should include:
-  - day: 3-letter day of the week (e.g., 'Mon')
-  - date: The numeric date of the month.
-  - precipitation: A realistic precipitation percentage (0-100).
-  - sunlight: A realistic number of sunlight hours.
-  - temperature: A realistic average temperature in Celsius.
-  - condition: A brief weather condition (e.g., Sunny, Partly Cloudy).
 
-  Use these exact days and dates for the 7-day forecast:
-  ${dates.map((d) => `- ${d.day}, ${d.date}`).join('\n  ')}
+  For each of the 7 days, provide:
+  - day: 3-letter day of the week (e.g., 'Mon').
+  - highTemp: A realistic high temperature in Celsius.
+  - lowTemp: A realistic low temperature in Celsius.
+  - condition: One of 'Sunny', 'Cloudy', 'Partly Cloudy', 'Rainy', 'Windy', 'Snowy'.
+  - hourly: An array of 8 hourly forecast points, for every 3 hours, starting from 3am. Each point should include:
+    - time: The time in 'ha' format (e.g., '3am', '6am', '9am', '12pm', '3pm', '6pm', '9pm', '12am').
+    - precipitation: A realistic precipitation percentage (0-100).
+
+  Use these exact days for the 7-day forecast:
+  ${dates.map((d) => `- ${d.day}`).join('\n  ')}
   `,
 });
 
@@ -90,11 +97,19 @@ const getWeatherFlow = ai.defineFlow(
           const date = addDays(today, i);
           return {
             day: format(date, 'E'),
-            date: date.getDate(),
-            precipitation: 10 + i * 5,
-            sunlight: 8 - i * 0.5,
-            temperature: 25 - i,
-            condition: i % 2 === 0 ? 'Sunny' : 'Cloudy',
+            highTemp: 25 - i,
+            lowTemp: 15 - i,
+            condition: i % 3 === 0 ? 'Partly Cloudy' : i % 2 === 0 ? 'Sunny' : 'Cloudy',
+            hourly: [
+              { time: '3am', precipitation: i * 2 },
+              { time: '6am', precipitation: i * 2 + 5 },
+              { time: '9am', precipitation: i * 2 + 10 },
+              { time: '12pm', precipitation: i * 2 + 15 },
+              { time: '3pm', precipitation: i * 2 + 10 },
+              { time: '6pm', precipitation: i * 2 + 5 },
+              { time: '9pm', precipitation: i * 2 },
+              { time: '12am', precipitation: 0 },
+            ],
           };
         }),
       };

@@ -1,18 +1,15 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import {
-  getWeather,
-  type GetWeatherOutput,
-  type DailyWeather,
-} from '@/ai/flows/get-weather-flow';
-import { Loader2, Sun, CloudRain, Droplets, MapPin, Thermometer } from 'lucide-react';
+import { getWeather, type GetWeatherOutput, type DailyWeather } from '@/ai/flows/get-weather-flow';
+import { Loader2 } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { format } from 'date-fns';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent } from '@/components/ui/card';
+import { WeatherIcon } from '@/components/icons/weather-icon';
 
 export function WeatherCard() {
   const [weather, setWeather] = useState<GetWeatherOutput | null>(null);
+  const [selectedDay, setSelectedDay] = useState<DailyWeather | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -23,6 +20,9 @@ export function WeatherCard() {
       try {
         const result = await getWeather({ location: 'Weilburg, Germany' });
         setWeather(result);
+        if (result.forecast.length > 0) {
+          setSelectedDay(result.forecast[0]);
+        }
       } catch (e) {
         setError('Failed to fetch weather data.');
         console.error(e);
@@ -37,7 +37,7 @@ export function WeatherCard() {
     return (
       <Card>
         <CardContent className="p-4">
-          <div className="flex h-[120px] items-center justify-center">
+          <div className="flex h-[200px] items-center justify-center">
             <Loader2 className="h-8 w-8 animate-spin text-primary" />
           </div>
         </CardContent>
@@ -45,7 +45,7 @@ export function WeatherCard() {
     );
   }
 
-  if (error || !weather) {
+  if (error || !weather || !selectedDay) {
     return (
       <Card>
         <CardContent className="p-4">
@@ -55,35 +55,43 @@ export function WeatherCard() {
     );
   }
 
-  const todayDay = format(new Date(), 'E');
-
   return (
-    <Card>
-      <CardHeader>
-      </CardHeader>
-      <CardContent>
+    <Card className="bg-secondary/50">
+      <CardContent className="p-4 space-y-4">
+        <div className="grid grid-cols-8 gap-x-2 text-center text-sm">
+          {selectedDay.hourly.map((hour) => (
+            <div key={hour.time} className="flex flex-col items-center">
+              <span className="text-xs text-muted-foreground">{hour.precipitation}%</span>
+            </div>
+          ))}
+        </div>
+        <div className="w-full h-[1px] bg-border my-2"></div>
+        <div className="grid grid-cols-8 gap-x-2 text-center text-sm text-muted-foreground">
+          {selectedDay.hourly.map((hour) => (
+            <div key={hour.time} className="flex flex-col items-center">
+              <span className="text-xs">{hour.time}</span>
+            </div>
+          ))}
+        </div>
+
         <div className="flex overflow-x-auto pb-2 no-scrollbar">
           <div className="flex flex-nowrap gap-2">
             {weather.forecast.map((day) => (
-              <div
+              <button
                 key={day.day}
+                onClick={() => setSelectedDay(day)}
                 className={cn(
-                  'flex flex-col items-center rounded-lg p-2 text-center transition-colors flex-shrink-0 w-20',
-                  day.day === todayDay ? 'bg-primary/10' : 'bg-secondary'
+                  'flex flex-col items-center rounded-lg p-3 text-center transition-colors flex-shrink-0 w-20',
+                  day.day === selectedDay.day ? 'bg-primary/20' : 'hover:bg-primary/10'
                 )}
               >
-                <span className="text-xs font-bold">{day.day}</span>
-                <div className="mt-2 space-y-1 text-[10px]">
-                  <div className="flex items-center gap-1 text-muted-foreground">
-                    <Droplets className="h-3 w-3" />
-                    <span>{day.precipitation}%</span>
-                  </div>
-                  <div className="flex items-center gap-1 text-muted-foreground">
-                    <Sun className="h-3 w-3" />
-                    <span>{day.sunlight}h</span>
-                  </div>
+                <span className="text-sm font-bold">{day.day}</span>
+                <WeatherIcon condition={day.condition} className="h-8 w-8 my-1" />
+                <div className="text-sm">
+                  <span>{day.highTemp}°</span>
+                  <span className="text-muted-foreground ml-1">{day.lowTemp}°</span>
                 </div>
-              </div>
+              </button>
             ))}
           </div>
         </div>

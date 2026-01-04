@@ -11,59 +11,57 @@ import { ProgressCard } from '@/components/dashboard/progress-card';
 
 export default function Home() {
   return (
-    <div className="bg-gray-100 dark:bg-gray-900 min-h-screen">
-      <div className="p-4">
+    <div className="bg-background min-h-screen">
+      <div className="p-4 space-y-4">
         <DashboardHeader />
-        <div className="space-y-6">
-          <WeatherCard />
-          <Card>
-            <CardHeader>
-              <FarmSelector />
-            </CardHeader>
-            <CardContent>
-              <div className="grid grid-cols-2 gap-4">
-                <SensorCard
-                  title="Temperature"
-                  icon={<Thermometer className="h-6 w-6" />}
-                  value={mockSensorData.temperature}
-                  unit="°C"
-                />
-                <SensorCard
-                  title="Soil Moisture"
-                  icon={<Waves className="h-6 w-6" />}
-                  value={mockSensorData.soilMoisture}
-                  unit="%"
-                />
-                <SensorCard
-                  title="Soil pH"
-                  icon={<Beaker className="h-6 w-6" />}
-                  value={mockSensorData.phLevel}
-                  unit="pH"
-                />
-                <SensorCard
-                  title="NPK"
-                  icon={<FlaskConical className="h-6 w-6" />}
-                  value={mockSensorData.npk}
-                  unit=""
-                />
-                <SensorCard
-                  title="Conductivity"
-                  icon={<Zap className="h-6 w-6" />}
-                  value={mockSensorData.electricalConductivity}
-                  unit="mS/cm"
-                  className="col-span-2"
-                />
-              </div>
-              <div className="mt-4 grid grid-cols-1 sm:grid-cols-3 gap-4 border-t pt-4">
-                <ProgressCard title="Urea" value={mockSensorData.urea} />
-                <ProgressCard title="DAP" value={mockSensorData.dap} />
-                <ProgressCard title="MOP" value={mockSensorData.mop} />
-              </div>
-            </CardContent>
-          </Card>
-          <HealthAnalysis />
-          <DeviceManagement />
-        </div>
+        <WeatherCard />
+        <Card>
+          <CardHeader>
+            <FarmSelector />
+          </CardHeader>
+          <CardContent>
+            <div className="grid grid-cols-2 gap-4">
+              <SensorCard
+                title="Temperature"
+                icon={<Thermometer className="h-6 w-6" />}
+                value={mockSensorData.temperature}
+                unit="°C"
+              />
+              <SensorCard
+                title="Soil Moisture"
+                icon={<Waves className="h-6 w-6" />}
+                value={mockSensorData.soilMoisture}
+                unit="%"
+              />
+              <SensorCard
+                title="Soil pH"
+                icon={<Beaker className="h-6 w-6" />}
+                value={mockSensorData.phLevel}
+                unit="pH"
+              />
+              <SensorCard
+                title="NPK"
+                icon={<FlaskConical className="h-6 w-6" />}
+                value={mockSensorData.npk}
+                unit=""
+              />
+              <SensorCard
+                title="Conductivity"
+                icon={<Zap className="h-6 w-6" />}
+                value={mockSensorData.electricalConductivity}
+                unit="mS/cm"
+                className="col-span-2"
+              />
+            </div>
+            <div className="mt-4 grid grid-cols-1 sm:grid-cols-3 gap-4 border-t pt-4">
+              <ProgressCard title="Urea" value={mockSensorData.urea} />
+              <ProgressCard title="DAP" value={mockSensorData.dap} />
+              <ProgressCard title="MOP" value={mockSensorData.mop} />
+            </div>
+          </CardContent>
+        </Card>
+        <HealthAnalysis />
+        <DeviceManagement />
       </div>
     </div>
   );
