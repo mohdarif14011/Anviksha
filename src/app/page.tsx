@@ -6,8 +6,6 @@ import { WeatherCard } from '@/components/dashboard/weather-card';
 import { FarmSelector } from '@/components/dashboard/farm-selector';
 import { Card, CardHeader, CardContent } from '@/components/ui/card';
 import { ProgressCard } from '@/components/dashboard/progress-card';
-import { Button } from '@/components/ui/button';
-import { Sparkles } from 'lucide-react';
 
 export default function Home() {
   return (
@@ -53,10 +51,6 @@ export default function Home() {
             </div>
           </CardContent>
         </Card>
-        <Button className="w-full">
-          <Sparkles className="mr-2 h-4 w-4" />
-          AI Recommendation
-        </Button>
       </div>
     </div>
   );
