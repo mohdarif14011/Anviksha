@@ -73,19 +73,19 @@ export function WeatherCard() {
     <Card className="bg-secondary/50">
       <CardContent className="p-4 space-y-4">
         <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
-          <div className="flex w-full justify-between gap-1">
+          <div className="flex w-full justify-between">
             {weather.forecast.map((day) => (
               <DialogTrigger key={day.day} asChild>
                 <button
                   onClick={() => handleDayClick(day)}
                   className={cn(
-                    'flex flex-col items-center rounded-lg p-2 text-center transition-colors flex-1 min-w-0',
+                    'flex flex-col items-center rounded-lg p-1 text-center transition-colors flex-1 min-w-0',
                     selectedDay && day.day === selectedDay.day ? 'bg-primary/20' : 'hover:bg-primary/10'
                   )}
                 >
-                  <span className="text-sm font-bold">{day.day}</span>
-                  <WeatherIcon condition={day.condition} className="h-8 w-8 my-1" />
-                  <div className="text-sm">
+                  <span className="text-xs font-bold">{day.day}</span>
+                  <WeatherIcon condition={day.condition} className="h-6 w-6 my-1" />
+                  <div className="text-xs">
                     <span>{day.highTemp}°</span>
                     <span className="text-muted-foreground ml-1">{day.lowTemp}°</span>
                   </div>
