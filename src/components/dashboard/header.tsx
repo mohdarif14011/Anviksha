@@ -14,22 +14,22 @@ export function DashboardHeader() {
     return () => clearInterval(timer);
   }, []);
 
-  const formattedDate = format(currentTime, 'MMMM d, yyyy');
-  const formattedTime = format(currentTime, 'h:mm:ss a');
+  const formattedDate = format(currentTime, 'MMM d, yyyy');
+  const formattedTime = format(currentTime, 'h:mm a');
 
   return (
-    <header className="mb-8">
-      <div className="flex flex-col items-start justify-between sm:flex-row sm:items-center">
-        <h1 className="mb-2 font-headline text-3xl font-bold text-foreground sm:mb-0">
+    <header className="mb-6">
+      <div className="flex flex-col items-start">
+        <h1 className="mb-1 font-headline text-2xl font-bold text-foreground">
           Verdant Vista
         </h1>
-        <div className="flex flex-col space-y-2 text-sm text-muted-foreground sm:flex-row sm:space-x-6 sm:space-y-0">
-          <div className="flex items-center space-x-2">
-            <MapPin className="h-4 w-4" />
+        <div className="flex flex-col space-y-1 text-xs text-muted-foreground">
+          <div className="flex items-center space-x-1.5">
+            <MapPin className="h-3 w-3" />
             <span>Greenhouse 1, Oakland, CA</span>
           </div>
-          <div className="flex items-center space-x-2">
-            <Clock className="h-4 w-4" />
+          <div className="flex items-center space-x-1.5">
+            <Clock className="h-3 w-3" />
             <span>
               {formattedDate} | {formattedTime}
             </span>
