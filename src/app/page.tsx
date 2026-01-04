@@ -45,13 +45,6 @@ export default function Home() {
                 value={mockSensorData.npk}
                 unit=""
               />
-              <SensorCard
-                title="Conductivity"
-                icon={<Zap className="h-6 w-6" />}
-                value={mockSensorData.electricalConductivity}
-                unit="mS/cm"
-                className="col-span-2"
-              />
             </div>
             <div className="mt-2 grid grid-cols-1 sm:grid-cols-3 gap-2 border-t pt-2">
               <ProgressCard title="Urea" value={mockSensorData.urea} />
