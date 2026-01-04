@@ -10,7 +10,6 @@
 
 import { ai } from '@/ai/genkit';
 import { z } from 'zod';
-import type { DailyWeather } from './get-weather-flow';
 
 const CropInfoSchema = z.object({
   cropType: z.string(),
@@ -33,14 +32,14 @@ const WeatherForecastSchema = z.array(
   })
 );
 
-export const IrrigationRecommendationInputSchema = z.object({
+const IrrigationRecommendationInputSchema = z.object({
   cropInfo: CropInfoSchema,
   sensorData: SensorDataSchema,
   weatherForecast: WeatherForecastSchema,
 });
 export type IrrigationRecommendationInput = z.infer<typeof IrrigationRecommendationInputSchema>;
 
-export const IrrigationRecommendationOutputSchema = z.object({
+const IrrigationRecommendationOutputSchema = z.object({
   recommendation: z.string().describe('A detailed, actionable irrigation recommendation for the next 3 days.'),
   nextIrrigationDate: z.string().describe("The suggested date for the next irrigation, in 'YYYY-MM-DD' format."),
   waterAmountLiters: z.number().describe('The amount of water to apply in liters per hectare.'),
@@ -80,7 +79,7 @@ Analyze the following data:
 
 *   **Crop Water Requirement (ETc):** The water needs for a '{{cropInfo.cropType}}' during the '{{cropInfo.cropStage}}' stage are critical. This stage typically has a specific daily water requirement (ETc). High temperatures and low humidity increase ETc, while rainfall can offset it.
 *   **Soil Type Impact:** '{{cropInfo.soilType}}' soil has a specific water-holding capacity. For example, clay soils hold more water than sandy soils and can be irrigated less frequently but with more volume. Sandy soils require more frequent, lighter irrigation.
-*   **Irrigation Method Efficiency:** The '{{cropinfo.irrigationMethod}}' method has a certain efficiency. Drip irrigation is highly efficient (~90%), while flood irrigation is less so (~50%). Your recommendation should consider this.
+*   **Irrigation Method Efficiency:** The '{{cropInfo.irrigationMethod}}' method has a certain efficiency. Drip irrigation is highly efficient (~90%), while flood irrigation is less so (~50%). Your recommendation should consider this.
 *   **Decision Logic:**
     1.  Evaluate the current soil moisture against the optimal range for '{{cropInfo.cropType}}' in '{{cropInfo.soilType}}' soil.
     2.  Calculate the crop's water needs for the next 3 days, factoring in the weather forecast (temperature, humidity) and the baseline ETc for the crop stage.
