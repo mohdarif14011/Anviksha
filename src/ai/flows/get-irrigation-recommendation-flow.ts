@@ -90,7 +90,7 @@ Analyze the following data:
     4.  If the adjusted water need is significant and soil moisture is below the optimal threshold, recommend irrigation.
     5.  Specify the best date for the next irrigation. The recommendation should be a clear, concise paragraph explaining the reasoning.
 
-Provide a concise, actionable recommendation based on your analysis. Be specific about when to irrigate.
+Provide a concise, actionable recommendation based on your analysis. The response must be in the following language: {{language}}.
 `,
 });
 
