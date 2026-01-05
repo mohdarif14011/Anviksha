@@ -209,7 +209,7 @@ function IrrigationRecommendation({ cropInfo }: { cropInfo: CropInfo | null }) {
 }
 
 export default function AiTasksPage() {
-  const { t } = useI18n();
+  const { t, language } = useI18n();
   const [cropInfo, setCropInfo] = useState<CropInfo | null>(null);
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [isInitialSetup, setIsInitialSetup] = useState(false);
@@ -338,7 +338,7 @@ export default function AiTasksPage() {
                   {cropInfo ? t('ai_tasks.fertilizer_placeholder') : placeholderText}
                 </p>
               </CardContent>
-            </card>
+            </Card>
           </TabsContent>
         </Tabs>
 
@@ -353,5 +353,3 @@ export default function AiTasksPage() {
     </>
   );
 }
-
-    
