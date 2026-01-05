@@ -38,6 +38,7 @@ const IrrigationRecommendationInputSchema = z.object({
   cropInfo: CropInfoSchema,
   sensorData: SensorDataSchema,
   weatherForecast: WeatherForecastSchema,
+  language: z.string().describe('The language for the response (e.g., "en", "hi", "ta").'),
 });
 export type IrrigationRecommendationInput = z.infer<typeof IrrigationRecommendationInputSchema>;
 
@@ -58,6 +59,7 @@ const prompt = ai.definePrompt({
     input: { schema: IrrigationRecommendationInputSchema },
     output: { schema: IrrigationRecommendationOutputSchema },
     prompt: `You are an expert agronomist specializing in precision irrigation. Your task is to provide a detailed irrigation recommendation for the next 3 days.
+The response must be in the following language: {{language}}.
 
 Analyze the following data:
 

@@ -14,6 +14,7 @@ import { format, addDays } from 'date-fns';
 
 const GetWeatherInputSchema = z.object({
   location: z.string().describe('The location to get the weather for (e.g., "Oakland, CA").'),
+  language: z.string().describe('The language for the response (e.g., "en", "hi", "ta").'),
 });
 
 export type GetWeatherInput = z.infer<typeof GetWeatherInputSchema>;
@@ -62,6 +63,7 @@ const prompt = ai.definePrompt({
   prompt: `You are a weather API. Return a 7-day weather forecast for the given location: {{location}}.
   The forecast should start from today.
   Today is ${format(today, 'EEEE, MMMM d, yyyy')}.
+  The response should be in the language: {{language}}.
 
   For each of the 7 days, provide:
   - day: 3-letter day of the week (e.g., 'Mon').

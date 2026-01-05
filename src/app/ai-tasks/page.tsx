@@ -73,7 +73,7 @@ const significantChange = (oldVal: number, newVal: number, threshold = 0.1) => {
 
 
 function IrrigationRecommendation({ cropInfo }: { cropInfo: CropInfo | null }) {
-  const { t } = useI18n();
+  const { t, language } = useI18n();
   const [recommendation, setRecommendation] = useState<IrrigationRecommendationOutput | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -84,7 +84,7 @@ function IrrigationRecommendation({ cropInfo }: { cropInfo: CropInfo | null }) {
     setError(null);
     try {
       // 1. Fetch weather
-      const weather = await getWeather({ location: 'Weilburg, Germany' });
+      const weather = await getWeather({ location: 'Weilburg, Germany', language });
       if (!weather || !weather.forecast) {
         throw new Error('Could not fetch weather data.');
       }
@@ -107,6 +107,7 @@ function IrrigationRecommendation({ cropInfo }: { cropInfo: CropInfo | null }) {
           humidity: day.humidity,
           totalPrecipitation: day.totalPrecipitation,
         })),
+        language,
       };
 
       // 3. Get recommendation
@@ -120,7 +121,7 @@ function IrrigationRecommendation({ cropInfo }: { cropInfo: CropInfo | null }) {
     } finally {
       setIsLoading(false);
     }
-  }, [t]);
+  }, [t, language]);
 
   useEffect(() => {
     if (cropInfo) {
