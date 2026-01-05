@@ -1,6 +1,5 @@
 'use client';
 
-import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { ArrowLeft, Globe, Check } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -11,6 +10,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { cn } from '@/lib/utils';
+import { useI18n } from '@/lib/i18n';
 
 interface PageHeaderProps {
   title: string;
@@ -27,12 +27,10 @@ const languages = [
 
 export function PageHeader({ title }: PageHeaderProps) {
   const router = useRouter();
-  const [selectedLanguage, setSelectedLanguage] = useState('en');
+  const { language, setLanguage, t } = useI18n();
 
   const handleLanguageChange = (langCode: string) => {
-    setSelectedLanguage(langCode);
-    // In a real app, you would trigger a language change action here
-    console.log('Language selected:', langCode);
+    setLanguage(langCode);
   };
 
   return (
@@ -44,7 +42,7 @@ export function PageHeader({ title }: PageHeaderProps) {
         className="h-8 w-8"
       >
         <ArrowLeft className="h-5 w-5" />
-        <span className="sr-only">Back</span>
+        <span className="sr-only">{t('common.back')}</span>
       </Button>
       <h1 className="flex-1 text-center text-lg font-medium truncate">{title}</h1>
       <DropdownMenu>
@@ -55,13 +53,13 @@ export function PageHeader({ title }: PageHeaderProps) {
             className="h-8 w-8"
           >
             <Globe className="h-5 w-5" />
-            <span className="sr-only">Change language</span>
+            <span className="sr-only">{t('common.change_language')}</span>
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">
           {languages.map((lang) => (
             <DropdownMenuItem key={lang.code} onSelect={() => handleLanguageChange(lang.code)}>
-               <Check className={cn("mr-2 h-4 w-4", selectedLanguage === lang.code ? "opacity-100" : "opacity-0")} />
+               <Check className={cn("mr-2 h-4 w-4", language === lang.code ? "opacity-100" : "opacity-0")} />
               <span>{lang.name}</span>
             </DropdownMenuItem>
           ))}

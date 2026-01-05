@@ -1,0 +1,75 @@
+{
+  "header": {
+    "dashboard": "tableau",
+    "ai_tasks": "एआई कार्य",
+    "devices": "उपकरण",
+    "settings": "समायोजन"
+  },
+  "common": {
+    "back": "वापस",
+    "change_language": "भाषा बदलो",
+    "save": "सहेजें"
+  },
+  "dashboard": {
+    "location": "वीलबर्ग, जर्मनी",
+    "farm_selector_placeholder": "एक खेत चुनें",
+    "temperature": "तापमान",
+    "soil_moisture": "मिट्टी की नमी",
+    "soil_ph": "मिट्टी का पीएच",
+    "npk": "एनपीके",
+    "urea": "यूरिया",
+    "dap": "डीएपी",
+    "mop": "एमओपी"
+  },
+  "weather": {
+    "precip": "वर्षा",
+    "hourly_forecast_for": "के लिए प्रति घंटा पूर्वानुमान",
+    "precipitation_throughout_day": "दिन भर में वर्षा (मिमी)।"
+  },
+  "ai_tasks": {
+    "crop_field_info": "फसल और क्षेत्र की जानकारी",
+    "add_info": "जानकारी जोड़ें",
+    "edit_info": "फसल और क्षेत्र की जानकारी संपादित करें",
+    "initial_setup_title": "प्रारंभिक व्यवस्था",
+    "initial_setup_desc": "शुरू करने के लिए कृपया निम्नलिखित विवरण प्रदान करें।",
+    "edit_desc": "अपनी फसल और क्षेत्र के लिए विवरण अपडेट करें।",
+    "crop_type": "फ़सल का प्रकार",
+    "crop_stage": "फसल चरण",
+    "field_size": "क्षेत्र का आकार",
+    "soil_type": "मिट्टी का प्रकार",
+    "irrigation": "सिंचाई",
+    "water_source": "जल स्रोत",
+    "irrigation_tab": "सिंचाई",
+    "fertilizers_tab": "उर्वरक",
+    "irrigation_schedule_title": "सिंचाई अनुसूची",
+    "irrigation_schedule_desc": "एआई-संचालित सिंचाई सिफारिशें।",
+    "fertilizer_plan_title": "उर्वरक योजना",
+    "fertilizer_plan_desc": "एआई-संचालित उर्वरक आवेदन योजना।",
+    "form_placeholder": "एआई-संचालित सिफारिशें प्राप्त करने के लिए कृपया ऊपर अपनी फसल और क्षेत्र की जानकारी भरें।",
+    "fertilizer_placeholder": "आपकी एआई-संचालित उर्वरक योजना जल्द ही यहां प्रदर्शित होगी।",
+    "next_irrigation": "अगली सिंचाई",
+    "try_again": "पुनः प्रयास करें",
+    "error_generating_reco": "सिंचाई अनुशंसा उत्पन्न करने में विफल। कृपया बाद में पुनः प्रयास करें।",
+    "crop_type_placeholder": "एक फसल चुनें",
+    "crop_stage_placeholder": "एक चरण चुनें",
+    "field_size_placeholder": "जैसे, 10",
+    "field_unit_placeholder": "इकाई",
+    "soil_type_placeholder": "एक मिट्टी का प्रकार चुनें",
+    "irrigation_method_placeholder": "एक सिंचाई विधि चुनें",
+    "water_source_placeholder": "एक जल स्रोत चुनें"
+  },
+  "devices": {
+    "device_management": "उपकरण प्रबंधन",
+    "description": "उपकरण प्रबंधन सुविधाएँ यहाँ उपलब्ध होंगी।"
+  },
+  "settings": {
+    "title": "समायोजन",
+    "description": "आवेदन समायोजन यहाँ उपलब्ध होंगे।"
+  },
+  "bottom_nav": {
+      "home": "घर",
+      "ai_tasks": "एआई कार्य",
+      "devices": "उपकरण",
+      "settings": "समायोजन"
+  }
+}

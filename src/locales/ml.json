@@ -1,0 +1,75 @@
+{
+  "header": {
+    "dashboard": "ഡാഷ്ബോർഡ്",
+    "ai_tasks": "AI ടാസ്ക്കുകൾ",
+    "devices": "ഉപകരണങ്ങൾ",
+    "settings": "ക്രമീകരണങ്ങൾ"
+  },
+  "common": {
+    "back": "പുറകോട്ട്",
+    "change_language": "ഭാഷ മാറ്റുക",
+    "save": "സേവ് ചെയ്യുക"
+  },
+  "dashboard": {
+    "location": "വെയ്ൽബർഗ്, ജർമ്മനി",
+    "farm_selector_placeholder": "ഒരു ഫാം തിരഞ്ഞെടുക്കുക",
+    "temperature": "താപനില",
+    "soil_moisture": "മണ്ണിലെ ഈർപ്പം",
+    "soil_ph": " മണ്ണിന്റെ pH",
+    "npk": "NPK",
+    "urea": "യൂറിയ",
+    "dap": "DAP",
+    "mop": "MOP"
+  },
+  "weather": {
+    "precip": "മഴ",
+    "hourly_forecast_for": " മണിക്കൂർ തിരിച്ചുള്ള പ്രവചനം",
+    "precipitation_throughout_day": "ദിവസത്തെ മഴയുടെ അളവ് (mm)."
+  },
+  "ai_tasks": {
+    "crop_field_info": "വിള, വയൽ വിവരങ്ങൾ",
+    "add_info": "വിവരം ചേർക്കുക",
+    "edit_info": "വിള, വയൽ വിവരങ്ങൾ എഡിറ്റ് ചെയ്യുക",
+    "initial_setup_title": "പ്രാരംഭ സജ്ജീകരണം",
+    "initial_setup_desc": "തുടങ്ങുന്നതിനായി ദയവായി താഴെ പറയുന്ന വിവരങ്ങൾ നൽകുക.",
+    "edit_desc": "നിങ്ങളുടെ വിളയുടെയും വയലിന്റെയും വിവരങ്ങൾ അപ്ഡേറ്റ് ചെയ്യുക.",
+    "crop_type": "വിളയുടെ തരം",
+    "crop_stage": "വിളയുടെ ഘട്ടം",
+    "field_size": "വയലിന്റെ വലുപ്പം",
+    "soil_type": "മണ്ണിന്റെ തരം",
+    "irrigation": "ജലസേചനം",
+    "water_source": "ജലസ്രോതസ്സ്",
+    "irrigation_tab": "ജലസേചനം",
+    "fertilizers_tab": "വളങ്ങൾ",
+    "irrigation_schedule_title": "ജലസേചന പട്ടിക",
+    "irrigation_schedule_desc": "AI-യുടെ സഹായത്തോടെയുള്ള ജലസേചന ശുപാർശകൾ.",
+    "fertilizer_plan_title": "വളപ്രയോഗ പദ്ധതി",
+    "fertilizer_plan_desc": "AI-യുടെ സഹായത്തോടെയുള്ള വളപ്രയോഗ പദ്ധതി.",
+    "form_placeholder": "AI-യുടെ സഹായത്തോടെയുള്ള ശുപാർശകൾ ലഭിക്കുന്നതിന് ദയവായി നിങ്ങളുടെ വിള, വയൽ വിവരങ്ങൾ മുകളിൽ പൂരിപ്പിക്കുക.",
+    "fertilizer_placeholder": "നിങ്ങളുടെ AI-യുടെ സഹായത്തോടെയുള്ള വളപ്രയോഗ പദ്ധതി ഉടൻ ഇവിടെ പ്രദർശിപ്പിക്കും.",
+    "next_irrigation": "അടുത്ത ജലസേചനം",
+    "try_again": "വീണ്ടും ശ്രമിക്കുക",
+    "error_generating_reco": "ജലസേചന ശുപാർശ ഉണ്ടാക്കുന്നതിൽ പരാജയപ്പെട്ടു. ദയവായി പിന്നീട് വീണ്ടും ശ്രമിക്കുക.",
+    "crop_type_placeholder": "ഒരു വിള തിരഞ്ഞെടുക്കുക",
+    "crop_stage_placeholder": "ഒരു ഘട്ടം തിരഞ്ഞെടുക്കുക",
+    "field_size_placeholder": "ഉദാ: 10",
+    "field_unit_placeholder": "യൂണിറ്റ്",
+    "soil_type_placeholder": "ഒരു മണ്ണിന്റെ തരം തിരഞ്ഞെടുക്കുക",
+    "irrigation_method_placeholder": "ഒരു ജലസേചന രീതി തിരഞ്ഞെടുക്കുക",
+    "water_source_placeholder": "ഒരു ജലസ്രോതസ്സ് തിരഞ്ഞെടുക്കുക"
+  },
+  "devices": {
+    "device_management": "ഉപകരണ മാനേജ്മെന്റ്",
+    "description": "ഉപകരണ മാനേജ്മെന്റ് സവിശേഷതകൾ ഇവിടെ ലഭ്യമാകും."
+  },
+  "settings": {
+    "title": "ക്രമീകരണങ്ങൾ",
+    "description": "ആപ്ലിക്കേഷൻ ക്രമീകരണങ്ങൾ ഇവിടെ ലഭ്യമാകും."
+  },
+  "bottom_nav": {
+      "home": "ഹോം",
+      "ai_tasks": "AI ടാസ്ക്കുകൾ",
+      "devices": "ഉപകരണങ്ങൾ",
+      "settings": "ക്രമീകരണങ്ങൾ"
+  }
+}

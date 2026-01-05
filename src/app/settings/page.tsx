@@ -1,17 +1,22 @@
+'use client';
+
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { PageHeader } from '@/components/layout/page-header';
+import { useI18n } from '@/lib/i18n';
 
 export default function SettingsPage() {
+  const { t } = useI18n();
+
   return (
     <>
-      <PageHeader title="Settings" />
+      <PageHeader title={t('header.settings')} />
       <div className="p-4">
         <Card>
           <CardHeader>
-            <CardTitle>Settings</CardTitle>
+            <CardTitle>{t('settings.title')}</CardTitle>
           </CardHeader>
           <CardContent>
-            <p>Application settings will be available here.</p>
+            <p>{t('settings.description')}</p>
           </CardContent>
         </Card>
       </div>

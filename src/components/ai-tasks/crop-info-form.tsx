@@ -29,6 +29,7 @@ import {
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import type { CropInfo } from '@/lib/types';
+import { useI18n } from '@/lib/i18n';
 
 const formSchema = z.object({
   cropType: z.string().min(1, 'Crop type is required.'),
@@ -62,6 +63,8 @@ export function CropInfoForm({
   initialData,
   isInitialSetup,
 }: CropInfoFormProps) {
+  const { t } = useI18n();
+
   const getDefaultValues = () => {
     if (initialData) {
       const [value, unit] = initialData.fieldSize.split(' ');
@@ -105,9 +108,9 @@ export function CropInfoForm({
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
             <DialogHeader>
-              <DialogTitle>{isInitialSetup ? 'Initial Setup' : 'Edit Crop & Field Info'}</DialogTitle>
+              <DialogTitle>{isInitialSetup ? t('ai_tasks.initial_setup_title') : t('ai_tasks.edit_info')}</DialogTitle>
               <DialogDescription>
-                {isInitialSetup ? 'Please provide the following details to get started.' : 'Update the details for your crop and field.'}
+                {isInitialSetup ? t('ai_tasks.initial_setup_desc') : t('ai_tasks.edit_desc')}
               </DialogDescription>
             </DialogHeader>
 
@@ -116,11 +119,11 @@ export function CropInfoForm({
               name="cropType"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Crop Type</FormLabel>
+                  <FormLabel>{t('ai_tasks.crop_type')}</FormLabel>
                   <Select onValueChange={field.onChange} defaultValue={field.value}>
                     <FormControl>
                       <SelectTrigger>
-                        <SelectValue placeholder="Select a crop" />
+                        <SelectValue placeholder={t('ai_tasks.crop_type_placeholder')} />
                       </SelectTrigger>
                     </FormControl>
                     <SelectContent>
@@ -138,11 +141,11 @@ export function CropInfoForm({
               name="cropStage"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Crop Stage</FormLabel>
+                  <FormLabel>{t('ai_tasks.crop_stage')}</FormLabel>
                    <Select onValueChange={field.onChange} defaultValue={field.value}>
                     <FormControl>
                       <SelectTrigger>
-                        <SelectValue placeholder="Select a stage" />
+                        <SelectValue placeholder={t('ai_tasks.crop_stage_placeholder')} />
                       </SelectTrigger>
                     </FormControl>
                     <SelectContent>
@@ -162,9 +165,9 @@ export function CropInfoForm({
                 name="fieldSizeValue"
                 render={({ field }) => (
                   <FormItem className="col-span-2">
-                    <FormLabel>Field Size</FormLabel>
+                    <FormLabel>{t('ai_tasks.field_size')}</FormLabel>
                     <FormControl>
-                      <Input type="number" placeholder="e.g., 10" {...field} />
+                      <Input type="number" placeholder={t('ai_tasks.field_size_placeholder')} {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -178,7 +181,7 @@ export function CropInfoForm({
                      <Select onValueChange={field.onChange} defaultValue={field.value}>
                       <FormControl>
                         <SelectTrigger>
-                          <SelectValue placeholder="Unit" />
+                          <SelectValue placeholder={t('ai_tasks.field_unit_placeholder')} />
                         </SelectTrigger>
                       </FormControl>
                       <SelectContent>
@@ -197,11 +200,11 @@ export function CropInfoForm({
               name="soilType"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Soil Type</FormLabel>
+                  <FormLabel>{t('ai_tasks.soil_type')}</FormLabel>
                   <Select onValueChange={field.onChange} defaultValue={field.value}>
                     <FormControl>
                       <SelectTrigger>
-                        <SelectValue placeholder="Select a soil type" />
+                        <SelectValue placeholder={t('ai_tasks.soil_type_placeholder')} />
                       </SelectTrigger>
                     </FormControl>
                     <SelectContent>
@@ -219,11 +222,11 @@ export function CropInfoForm({
               name="irrigationMethod"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Irrigation Method</FormLabel>
+                  <FormLabel>{t('ai_tasks.irrigation')}</FormLabel>
                   <Select onValueChange={field.onChange} defaultValue={field.value}>
                     <FormControl>
                       <SelectTrigger>
-                        <SelectValue placeholder="Select an irrigation method" />
+                        <SelectValue placeholder={t('ai_tasks.irrigation_method_placeholder')} />
                       </SelectTrigger>
                     </FormControl>
                     <SelectContent>
@@ -241,11 +244,11 @@ export function CropInfoForm({
               name="waterSource"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Water Source</FormLabel>
+                  <FormLabel>{t('ai_tasks.water_source')}</FormLabel>
                    <Select onValueChange={field.onChange} defaultValue={field.value}>
                     <FormControl>
                       <SelectTrigger>
-                        <SelectValue placeholder="Select a water source" />
+                        <SelectValue placeholder={t('ai_tasks.water_source_placeholder')} />
                       </SelectTrigger>
                     </FormControl>
                     <SelectContent>
@@ -259,7 +262,7 @@ export function CropInfoForm({
               )}
             />
             <DialogFooter>
-              <Button type="submit">Save</Button>
+              <Button type="submit">{t('common.save')}</Button>
             </DialogFooter>
           </form>
         </Form>

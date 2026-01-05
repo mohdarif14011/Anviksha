@@ -1,0 +1,75 @@
+{
+  "header": {
+    "dashboard": "Dashboard",
+    "ai_tasks": "AI Tasks",
+    "devices": "Devices",
+    "settings": "Settings"
+  },
+  "common": {
+    "back": "Back",
+    "change_language": "Change language",
+    "save": "Save"
+  },
+  "dashboard": {
+    "location": "Weilburg, Germany",
+    "farm_selector_placeholder": "Select a farm",
+    "temperature": "Temperature",
+    "soil_moisture": "Soil Moisture",
+    "soil_ph": "Soil pH",
+    "npk": "NPK",
+    "urea": "Urea",
+    "dap": "DAP",
+    "mop": "MOP"
+  },
+  "weather": {
+    "precip": "Precip.",
+    "hourly_forecast_for": "Hourly Forecast for",
+    "precipitation_throughout_day": "Precipitation (mm) throughout the day."
+  },
+  "ai_tasks": {
+    "crop_field_info": "Crop & Field Info",
+    "add_info": "Add Info",
+    "edit_info": "Edit Crop & Field Info",
+    "initial_setup_title": "Initial Setup",
+    "initial_setup_desc": "Please provide the following details to get started.",
+    "edit_desc": "Update the details for your crop and field.",
+    "crop_type": "Crop Type",
+    "crop_stage": "Crop Stage",
+    "field_size": "Field Size",
+    "soil_type": "Soil Type",
+    "irrigation": "Irrigation",
+    "water_source": "Water Source",
+    "irrigation_tab": "Irrigation",
+    "fertilizers_tab": "Fertilizers",
+    "irrigation_schedule_title": "Irrigation Schedule",
+    "irrigation_schedule_desc": "AI-powered irrigation recommendations.",
+    "fertilizer_plan_title": "Fertilizer Plan",
+    "fertilizer_plan_desc": "AI-powered fertilizer application plan.",
+    "form_placeholder": "Please fill out your crop and field information above to receive AI-powered recommendations.",
+    "fertilizer_placeholder": "Your AI-powered fertilizer plan will be displayed here soon.",
+    "next_irrigation": "Next Irrigation",
+    "try_again": "Try again",
+    "error_generating_reco": "Failed to generate irrigation recommendation. Please try again later.",
+    "crop_type_placeholder": "Select a crop",
+    "crop_stage_placeholder": "Select a stage",
+    "field_size_placeholder": "e.g., 10",
+    "field_unit_placeholder": "Unit",
+    "soil_type_placeholder": "Select a soil type",
+    "irrigation_method_placeholder": "Select an irrigation method",
+    "water_source_placeholder": "Select a water source"
+  },
+  "devices": {
+    "device_management": "Device Management",
+    "description": "Device management features will be available here."
+  },
+  "settings": {
+    "title": "Settings",
+    "description": "Application settings will be available here."
+  },
+  "bottom_nav": {
+      "home": "Home",
+      "ai_tasks": "AI tasks",
+      "devices": "Devices",
+      "settings": "Settings"
+  }
+}

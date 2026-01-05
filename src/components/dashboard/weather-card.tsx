@@ -14,8 +14,10 @@ import {
   DialogDescription,
 } from '@/components/ui/dialog';
 import { Skeleton } from '@/components/ui/skeleton';
+import { useI18n } from '@/lib/i18n';
 
 export function WeatherCard() {
+  const { t } = useI18n();
   const [weather, setWeather] = useState<GetWeatherOutput | null>(null);
   const [selectedDay, setSelectedDay] = useState<DailyWeather | null>(null);
   const [isLoading, setIsLoading] = useState(true);
@@ -102,10 +104,10 @@ export function WeatherCard() {
             <DialogContent>
               <DialogHeader>
                 <DialogTitle>
-                  Hourly Forecast for {selectedDay.day}
+                  {t('weather.hourly_forecast_for')} {selectedDay.day}
                 </DialogTitle>
                 <DialogDescription>
-                  Precipitation (mm) throughout the day.
+                  {t('weather.precipitation_throughout_day')}
                 </DialogDescription>
               </DialogHeader>
               <div className="grid grid-cols-4 gap-4 text-center">
@@ -113,7 +115,7 @@ export function WeatherCard() {
                   <div key={hour.time} className="flex flex-col items-center p-2 rounded-lg bg-secondary">
                     <span className="text-sm font-medium">{hour.time}</span>
                     <span className="text-lg font-bold">{hour.precipitation}mm</span>
-                    <span className="text-xs text-muted-foreground">Precip.</span>
+                    <span className="text-xs text-muted-foreground">{t('weather.precip')}</span>
                   </div>
                 ))}
               </div>

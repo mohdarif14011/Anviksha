@@ -2,8 +2,11 @@
 
 import { MapPin } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { useI18n } from '@/lib/i18n';
 
 export function DashboardHeader() {
+  const { t } = useI18n();
+
   const handleLocationClick = () => {
     // In a real app, this would open a location search/modal or use geolocation
     alert('Set your location');
@@ -17,7 +20,7 @@ export function DashboardHeader() {
         onClick={handleLocationClick}
       >
         <MapPin className="mr-2 h-4 w-4" />
-        <span>Weilburg, Germany</span>
+        <span>{t('dashboard.location')}</span>
       </Button>
     </header>
   );

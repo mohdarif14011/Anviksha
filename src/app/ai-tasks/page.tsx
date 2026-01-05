@@ -30,41 +30,43 @@ import { getWeather, type GetWeatherOutput } from '@/ai/flows/get-weather-flow';
 import { Skeleton } from '@/components/ui/skeleton';
 import { format } from 'date-fns';
 import { PageHeader } from '@/components/layout/page-header';
+import { useI18n } from '@/lib/i18n';
 
 const cropInfoItems = [
   {
     key: 'cropType',
-    label: 'Crop Type',
+    labelKey: 'ai_tasks.crop_type',
     icon: Leaf,
   },
   {
     key: 'cropStage',
-    label: 'Crop Stage',
+    labelKey: 'ai_tasks.crop_stage',
     icon: Milestone,
   },
   {
     key: 'fieldSize',
-    label: 'Field Size',
+    labelKey: 'ai_tasks.field_size',
     icon: Scaling,
   },
   {
     key: 'soilType',
-    label: 'Soil Type',
+    labelKey: 'ai_tasks.soil_type',
     icon: Layers,
   },
   {
     key: 'irrigationMethod',
-    label: 'Irrigation',
+    labelKey: 'ai_tasks.irrigation',
     icon: Droplets,
   },
   {
     key: 'waterSource',
-    label: 'Water Source',
+    labelKey: 'ai_tasks.water_source',
     icon: Waves,
   },
 ] as const;
 
 function IrrigationRecommendation({ cropInfo }: { cropInfo: CropInfo | null }) {
+  const { t } = useI18n();
   const [recommendation, setRecommendation] = useState<IrrigationRecommendationOutput | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -105,11 +107,11 @@ function IrrigationRecommendation({ cropInfo }: { cropInfo: CropInfo | null }) {
 
     } catch (e) {
       console.error(e);
-      setError('Failed to generate irrigation recommendation. Please try again later.');
+      setError(t('ai_tasks.error_generating_reco'));
     } finally {
       setIsLoading(false);
     }
-  }, []);
+  }, [t]);
 
   useEffect(() => {
     if (cropInfo) {
@@ -117,7 +119,7 @@ function IrrigationRecommendation({ cropInfo }: { cropInfo: CropInfo | null }) {
     }
   }, [cropInfo, fetchRecommendation]);
 
-  const placeholderText = "Please fill out your crop and field information above to receive AI-powered recommendations.";
+  const placeholderText = t('ai_tasks.form_placeholder');
 
   if (!cropInfo) {
     return <p className="text-muted-foreground">{placeholderText}</p>;
@@ -140,7 +142,7 @@ function IrrigationRecommendation({ cropInfo }: { cropInfo: CropInfo | null }) {
     return (
         <div className="text-destructive text-center p-4 border border-destructive/50 rounded-lg">
             <p>{error}</p>
-            <Button onClick={() => cropInfo && fetchRecommendation(cropInfo)} variant="link">Try again</Button>
+            <Button onClick={() => cropInfo && fetchRecommendation(cropInfo)} variant="link">{t('ai_tasks.try_again')}</Button>
         </div>
     );
   }
@@ -152,7 +154,7 @@ function IrrigationRecommendation({ cropInfo }: { cropInfo: CropInfo | null }) {
             <div className="grid grid-cols-1 gap-4 pt-2">
                 <Card>
                     <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                        <CardTitle className="text-sm font-medium">Next Irrigation</CardTitle>
+                        <CardTitle className="text-sm font-medium">{t('ai_tasks.next_irrigation')}</CardTitle>
                         <CalendarDays className="h-4 w-4 text-muted-foreground" />
                     </CardHeader>
                     <CardContent>
@@ -173,6 +175,7 @@ function IrrigationRecommendation({ cropInfo }: { cropInfo: CropInfo | null }) {
 }
 
 export default function AiTasksPage() {
+  const { t } = useI18n();
   const [cropInfo, setCropInfo] = useState<CropInfo | null>(null);
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [isInitialSetup, setIsInitialSetup] = useState(false);
@@ -207,17 +210,17 @@ export default function AiTasksPage() {
     }
   }
 
-  const placeholderText = "Please fill out your crop and field information above to receive AI-powered recommendations.";
+  const placeholderText = t('ai_tasks.form_placeholder');
 
   return (
     <>
-      <PageHeader title="AI Tasks" />
+      <PageHeader title={t('header.ai_tasks')} />
       <div className="p-4 space-y-4">
         {cropInfo ? (
           <Card>
             <CardHeader className="flex flex-row items-center justify-between p-3">
               <div className="space-y-1">
-                <CardTitle className="text-base">Crop & Field Info</CardTitle>
+                <CardTitle className="text-base">{t('ai_tasks.crop_field_info')}</CardTitle>
               </div>
               <Button variant="ghost" size="icon" onClick={() => setIsFormOpen(true)}>
                 <Pencil className="h-4 w-4" />
@@ -230,7 +233,7 @@ export default function AiTasksPage() {
                     <item.icon className="h-3 w-3 text-muted-foreground" />
                     <div className="flex flex-col">
                       <span className="text-muted-foreground font-medium">
-                        {item.label}
+                        {t(item.labelKey)}
                       </span>
                       <span className="font-semibold">
                         {cropInfo[item.key]}
@@ -245,11 +248,11 @@ export default function AiTasksPage() {
           <Card>
             <CardHeader className="flex flex-row items-center justify-between p-3">
               <div className="space-y-1">
-                <CardTitle className="text-base">Crop & Field Info</CardTitle>
+                <CardTitle className="text-base">{t('ai_tasks.crop_field_info')}</CardTitle>
               </div>
               <Button variant="outline" size="sm" onClick={() => setIsFormOpen(true)}>
                 <Pencil className="h-4 w-4 mr-2" />
-                Add Info
+                {t('ai_tasks.add_info')}
               </Button>
             </CardHeader>
             <CardContent className="p-3 pt-0">
@@ -259,7 +262,7 @@ export default function AiTasksPage() {
                       <item.icon className="h-3 w-3 text-muted-foreground" />
                       <div className="flex flex-col">
                         <span className="text-muted-foreground font-medium">
-                          {item.label}
+                           {t(item.labelKey)}
                         </span>
                         <span className="font-semibold text-muted-foreground/80">--</span>
                       </div>
@@ -272,15 +275,15 @@ export default function AiTasksPage() {
 
         <Tabs defaultValue="irrigation" className="w-full">
           <TabsList className="grid w-full grid-cols-2">
-            <TabsTrigger value="irrigation">Irrigation</TabsTrigger>
-            <TabsTrigger value="fertilizers">Fertilizers</TabsTrigger>
+            <TabsTrigger value="irrigation">{t('ai_tasks.irrigation_tab')}</TabsTrigger>
+            <TabsTrigger value="fertilizers">{t('ai_tasks.fertilizers_tab')}</TabsTrigger>
           </TabsList>
           <TabsContent value="irrigation" className="mt-4">
             <Card>
               <CardHeader>
-                <CardTitle>Irrigation Schedule</CardTitle>
+                <CardTitle>{t('ai_tasks.irrigation_schedule_title')}</CardTitle>
                 <CardDescription>
-                  AI-powered irrigation recommendations.
+                  {t('ai_tasks.irrigation_schedule_desc')}
                 </CardDescription>
               </CardHeader>
               <CardContent>
@@ -291,14 +294,14 @@ export default function AiTasksPage() {
           <TabsContent value="fertilizers" className="mt-4">
             <Card>
               <CardHeader>
-                <CardTitle>Fertilizer Plan</CardTitle>
+                <CardTitle>{t('ai_tasks.fertilizer_plan_title')}</CardTitle>
                 <CardDescription>
-                  AI-powered fertilizer application plan.
+                  {t('ai_tasks.fertilizer_plan_desc')}
                 </CardDescription>
               </CardHeader>
               <CardContent>
                 <p className={!cropInfo ? 'text-muted-foreground' : ''}>
-                  {cropInfo ? 'Your AI-powered fertilizer plan will be displayed here soon.' : placeholderText}
+                  {cropInfo ? t('ai_tasks.fertilizer_placeholder') : placeholderText}
                 </p>
               </CardContent>
             </Card>

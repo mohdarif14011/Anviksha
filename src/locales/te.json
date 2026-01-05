@@ -1,0 +1,75 @@
+{
+  "header": {
+    "dashboard": "డాష్‌బోర్డ్",
+    "ai_tasks": "AI టాస్క్‌లు",
+    "devices": "పరికరా",
+    "settings": "సెట్టింగ్‌లు"
+  },
+  "common": {
+    "back": "వెనుకకు",
+    "change_language": "భాషను మార్చండి",
+    "save": "సేవ్ చేయి"
+  },
+  "dashboard": {
+    "location": "వీల్‌బర్గ్, జర్మనీ",
+    "farm_selector_placeholder": "ఒక వ్యవసాయ క్షేత్రాన్ని ఎంచుకోండి",
+    "temperature": "ఉష్ణోగ్రత",
+    "soil_moisture": "నేల తేమ",
+    "soil_ph": "నేల pH",
+    "npk": "NPK",
+    "urea": "యూరియా",
+    "dap": "DAP",
+    "mop": "MOP"
+  },
+  "weather": {
+    "precip": "వర్షపాతం",
+    "hourly_forecast_for": "కోసం గంటలవారీ సూచన",
+    "precipitation_throughout_day": "రోజులో వర్షపాతం (mm)."
+  },
+  "ai_tasks": {
+    "crop_field_info": "పంట మరియు క్షేత్ర సమాచారం",
+    "add_info": "సమాచారం జోడించు",
+    "edit_info": "పంట మరియు క్షేత్ర సమాచారాన్ని సవరించండి",
+    "initial_setup_title": "ప్రారంభ సెటప్",
+    "initial_setup_desc": "ప్రారంభించడానికి దయచేసి కింది వివరాలను అందించండి.",
+    "edit_desc": "మీ పంట మరియు క్షేత్రం కోసం వివరాలను నవీకరించండి.",
+    "crop_type": "పంట రకం",
+    "crop_stage": "పంట దశ",
+    "field_size": "క్షేత్ర పరిమాణం",
+    "soil_type": "నేల రకం",
+    "irrigation": "నీటిపారుదల",
+    "water_source": "నీటి వనరు",
+    "irrigation_tab": "నీటిపారుదల",
+    "fertilizers_tab": "ఎరువులు",
+    "irrigation_schedule_title": "నీటిపారుదల షెడ్యూల్",
+    "irrigation_schedule_desc": "AI-ఆధారిత నీటిపారుదల సిఫార్సులు.",
+    "fertilizer_plan_title": "ఎరువుల ప్రణాళిక",
+    "fertilizer_plan_desc": "AI-ఆధారిత ఎరువుల అప్లికేషన్ ప్రణాళిక.",
+    "form_placeholder": "AI-ఆధారిత సిఫార్సులను స్వీకరించడానికి దయచేసి పైన మీ పంట మరియు క్షేత్ర సమాచారాన్ని పూరించండి.",
+    "fertilizer_placeholder": "మీ AI-ఆధారిత ఎరువుల ప్రణాళిక ఇక్కడ త్వరలో ప్రదర్శించబడుతుంది.",
+    "next_irrigation": "తదుపరి నీటిపారుదల",
+    "try_again": "మళ్ళీ ప్రయత్నించండి",
+    "error_generating_reco": "నీటిపారుదల సిఫార్సును రూపొందించడంలో విఫలమైంది. దయచేసి తర్వాత మళ్ళీ ప్రయత్నించండి.",
+    "crop_type_placeholder": "పంటను ఎంచుకోండి",
+    "crop_stage_placeholder": "ఒక దశను ఎంచుకోండి",
+    "field_size_placeholder": "ఉదా., 10",
+    "field_unit_placeholder": "యూనిట్",
+    "soil_type_placeholder": "నేల రకాన్ని ఎంచుకోండి",
+    "irrigation_method_placeholder": "నీటిపారుదల పద్ధతిని ఎంచుకోండి",
+    "water_source_placeholder": "నీటి వనరును ఎంచుకోండి"
+  },
+  "devices": {
+    "device_management": "పరికర నిర్వహణ",
+    "description": "పరికర నిర్వహణ ఫీచర్లు ఇక్కడ అందుబాటులో ఉంటాయి."
+  },
+  "settings": {
+    "title": "సెట్టింగ్‌లు",
+    "description": "అప్లికేషన్ సెట్టింగ్‌లు ఇక్కడ అందుబాటులో ఉంటాయి."
+  },
+  "bottom_nav": {
+      "home": "హోమ్",
+      "ai_tasks": "AI టాస్క్‌లు",
+      "devices": "పరికరా",
+      "settings": "సెట్టింగ్‌లు"
+  }
+}

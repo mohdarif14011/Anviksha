@@ -1,0 +1,75 @@
+{
+  "header": {
+    "dashboard": "ڈیش بورڈ",
+    "ai_tasks": "AI ٹاسکس",
+    "devices": "آلات",
+    "settings": "ترتیبات"
+  },
+  "common": {
+    "back": "پیچھے",
+    "change_language": "زبان تبدیل کریں",
+    "save": "محفوظ کریں"
+  },
+  "dashboard": {
+    "location": "ویلبرگ، جرمنی",
+    "farm_selector_placeholder": "ایک فارم منتخب کریں",
+    "temperature": "درجہ حرارت",
+    "soil_moisture": "مٹی کی نمی",
+    "soil_ph": "مٹی کا پی ایچ",
+    "npk": "این پی کے",
+    "urea": "یوریا",
+    "dap": "ڈی اے پی",
+    "mop": "ایم او پی"
+  },
+  "weather": {
+    "precip": "بارش",
+    "hourly_forecast_for": "کے لئے گھنٹہ وار پیشن گوئی",
+    "precipitation_throughout_day": "دن بھر بارش (ملی میٹر)۔"
+  },
+  "ai_tasks": {
+    "crop_field_info": "فصل اور کھیت کی معلومات",
+    "add_info": "معلومات شامل کریں",
+    "edit_info": "فصل اور کھیت کی معلومات میں ترمیم کریں",
+    "initial_setup_title": "ابتدائی سیٹ اپ",
+    "initial_setup_desc": "شروع کرنے کے لیے براہ کرم درج ذیل تفصیلات فراہم کریں۔",
+    "edit_desc": "اپنی فصل اور کھیت کی تفصیلات کو اپ ڈیٹ کریں۔",
+    "crop_type": "فصل کی قسم",
+    "crop_stage": "فصل کا مرحلہ",
+    "field_size": "کھیت کا سائز",
+    "soil_type": "مٹی کی قسم",
+    "irrigation": "آبپاشی",
+    "water_source": "پانی کا ذریعہ",
+    "irrigation_tab": "آبپاشی",
+    "fertilizers_tab": "کھادیں",
+    "irrigation_schedule_title": "آبپاشی کا شیڈول",
+    "irrigation_schedule_desc": "AI سے چلنے والی آبپاشی کی سفارشات۔",
+    "fertilizer_plan_title": "کھاد کا منصوبہ",
+    "fertilizer_plan_desc": "AI سے چلنے والا کھاد ڈالنے کا منصوبہ۔",
+    "form_placeholder": "AI سے چلنے والی سفارشات حاصل کرنے کے لیے براہ کرم اوپر اپنی فصل اور کھیت کی معلومات پر کریں۔",
+    "fertilizer_placeholder": "آپ کا AI سے چلنے والا کھاد کا منصوبہ جلد ہی یہاں دکھایا جائے گا۔",
+    "next_irrigation": "اگلی آبپاشی",
+    "try_again": "دوبارہ کوشش کریں",
+    "error_generating_reco": "آبپاشی کی سفارش پیدا کرنے میں ناکام۔ براہ کرم بعد میں دوبارہ کوشش کریں۔",
+    "crop_type_placeholder": "ایک فصل منتخب کریں",
+    "crop_stage_placeholder": "ایک مرحلہ منتخب کریں",
+    "field_size_placeholder": "مثال کے طور پر، 10",
+    "field_unit_placeholder": "یونٹ",
+    "soil_type_placeholder": "مٹی کی قسم منتخب کریں",
+    "irrigation_method_placeholder": "آبپاشی کا طریقہ منتخب کریں",
+    "water_source_placeholder": "پانی کا ذریعہ منتخب کریں"
+  },
+  "devices": {
+    "device_management": "آلہ کا انتظام",
+    "description": "آلہ کے انتظام کی خصوصیات یہاں دستیاب ہوں گی۔"
+  },
+  "settings": {
+    "title": "ترتیبات",
+    "description": "درخواست کی ترتیبات یہاں دستیاب ہوں گی۔"
+  },
+  "bottom_nav": {
+      "home": "گھر",
+      "ai_tasks": "AI ٹاسکس",
+      "devices": "آلات",
+      "settings": "ترتیبات"
+  }
+}

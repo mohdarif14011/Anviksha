@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { Toaster } from '@/components/ui/toaster';
 import { BottomNav } from '@/components/layout/bottom-nav';
+import { I18nProvider } from '@/lib/i18n';
 import './globals.css';
 
 export const metadata: Metadata = {
@@ -24,9 +25,11 @@ export default function RootLayout({
         />
       </head>
       <body className="font-body antialiased">
-        <main className="pb-24 bg-background">{children}</main>
-        <BottomNav />
-        <Toaster />
+        <I18nProvider>
+          <main className="pb-24 bg-background">{children}</main>
+          <BottomNav />
+          <Toaster />
+        </I18nProvider>
       </body>
     </html>
   );
