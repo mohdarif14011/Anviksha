@@ -158,7 +158,7 @@ function IrrigationRecommendation({ cropInfo }: { cropInfo: CropInfo | null }) {
     return <p className="text-muted-foreground">{placeholderText}</p>;
   }
 
-  if (isLoading) {
+  if (isLoading && !recommendation) {
     return (
       <div className="space-y-4">
         <Skeleton className="h-4 w-2/3" />
@@ -183,6 +183,7 @@ function IrrigationRecommendation({ cropInfo }: { cropInfo: CropInfo | null }) {
   if (recommendation) {
     return (
         <div className="space-y-4">
+            {isLoading && <Loader className="animate-spin h-5 w-5 text-primary absolute right-6 top-6" />}
             <p className="leading-relaxed">{recommendation.recommendation}</p>
             <div className="grid grid-cols-1 gap-4 pt-2">
                 <Card>
@@ -319,7 +320,7 @@ export default function AiTasksPage() {
                   {t('ai_tasks.irrigation_schedule_desc')}
                 </CardDescription>
               </CardHeader>
-              <CardContent>
+              <CardContent className="relative">
                 <IrrigationRecommendation cropInfo={cropInfo} />
               </CardContent>
             </Card>
@@ -337,7 +338,7 @@ export default function AiTasksPage() {
                   {cropInfo ? t('ai_tasks.fertilizer_placeholder') : placeholderText}
                 </p>
               </CardContent>
-            </Card>
+            </card>
           </TabsContent>
         </Tabs>
 
@@ -352,3 +353,5 @@ export default function AiTasksPage() {
     </>
   );
 }
+
+    
