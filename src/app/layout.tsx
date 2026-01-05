@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { Toaster } from '@/components/ui/toaster';
 import { BottomNav } from '@/components/layout/bottom-nav';
-import { I18nProvider } from '@/lib/i18n';
+import { I18nProvider } from '@/lib/i18n/index.tsx';
 import './globals.css';
 
 export const metadata: Metadata = {

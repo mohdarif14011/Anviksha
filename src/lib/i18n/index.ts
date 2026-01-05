@@ -34,16 +34,18 @@ export const I18nProvider = ({ children }: { children: ReactNode }) => {
     let result = translations[language];
     for (const k of keys) {
       result = result?.[k];
-      if (result === undefined) {
-        // Fallback to English if key not found in current language
-        let fallback = translations['en'];
-        for (const fk of keys) {
-            fallback = fallback?.[fk];
-        }
-        return fallback || key;
-      }
     }
-    return result || key;
+    
+    if (result !== undefined) {
+      return result;
+    }
+
+    // Fallback to English if key not found in current language
+    let fallback = translations['en'];
+    for (const fk of keys) {
+        fallback = fallback?.[fk];
+    }
+    return fallback || key;
   }, [language]);
 
   return (
