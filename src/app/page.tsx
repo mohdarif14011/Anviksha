@@ -7,14 +7,11 @@ import { FarmSelector } from '@/components/dashboard/farm-selector';
 import { Card, CardHeader, CardContent } from '@/components/ui/card';
 import { ProgressCard } from '@/components/dashboard/progress-card';
 import { calculateFertilizers } from '@/lib/calculations';
+import { PageHeader } from '@/components/layout/page-header';
 
 export default function Home() {
   const fertilizerAmounts = calculateFertilizers(mockSensorData, mockCropRequirements);
 
-  // Assuming progress card expects a percentage.
-  // We'll have to define what the "max" is for the progress bar.
-  // For now, let's use the calculated kg as the value and assume a max of 200kg for the sake of display.
-  // This can be adjusted.
   const maxKg = 200;
   const ureaPercentage = (fertilizerAmounts.urea / maxKg) * 100;
   const dapPercentage = (fertilizerAmounts.dap / maxKg) * 100;
@@ -22,6 +19,7 @@ export default function Home() {
 
   return (
     <div className="bg-background min-h-screen">
+      <PageHeader title="Dashboard" />
       <div className="p-2 space-y-2">
         <DashboardHeader />
         <WeatherCard />

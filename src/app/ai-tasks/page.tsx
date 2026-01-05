@@ -29,6 +29,7 @@ import { mockSensorData } from '@/lib/mock-data';
 import { getWeather, type GetWeatherOutput } from '@/ai/flows/get-weather-flow';
 import { Skeleton } from '@/components/ui/skeleton';
 import { format } from 'date-fns';
+import { PageHeader } from '@/components/layout/page-header';
 
 const cropInfoItems = [
   {
@@ -209,48 +210,21 @@ export default function AiTasksPage() {
   const placeholderText = "Please fill out your crop and field information above to receive AI-powered recommendations.";
 
   return (
-    <div className="p-4 space-y-4">
-      {cropInfo ? (
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between p-3">
-            <div className="space-y-1">
-              <CardTitle className="text-base">Crop & Field Info</CardTitle>
-            </div>
-            <Button variant="ghost" size="icon" onClick={() => setIsFormOpen(true)}>
-              <Pencil className="h-4 w-4" />
-            </Button>
-          </CardHeader>
-          <CardContent className="p-3 pt-0">
-            <div className="grid grid-cols-3 gap-2 text-xs">
-              {cropInfoItems.map((item) => (
-                <div key={item.key} className="flex items-center gap-1.5 p-1 rounded-md bg-muted/50">
-                  <item.icon className="h-3 w-3 text-muted-foreground" />
-                  <div className="flex flex-col">
-                    <span className="text-muted-foreground font-medium">
-                      {item.label}
-                    </span>
-                    <span className="font-semibold">
-                      {cropInfo[item.key]}
-                    </span>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </CardContent>
-        </Card>
-      ) : (
-        <Card>
-           <CardHeader className="flex flex-row items-center justify-between p-3">
-            <div className="space-y-1">
-              <CardTitle className="text-base">Crop & Field Info</CardTitle>
-            </div>
-            <Button variant="outline" size="sm" onClick={() => setIsFormOpen(true)}>
-              <Pencil className="h-4 w-4 mr-2" />
-              Add Info
-            </Button>
-          </CardHeader>
-          <CardContent className="p-3 pt-0">
-             <div className="grid grid-cols-3 gap-2 text-xs">
+    <>
+      <PageHeader title="AI Tasks" />
+      <div className="p-4 space-y-4">
+        {cropInfo ? (
+          <Card>
+            <CardHeader className="flex flex-row items-center justify-between p-3">
+              <div className="space-y-1">
+                <CardTitle className="text-base">Crop & Field Info</CardTitle>
+              </div>
+              <Button variant="ghost" size="icon" onClick={() => setIsFormOpen(true)}>
+                <Pencil className="h-4 w-4" />
+              </Button>
+            </CardHeader>
+            <CardContent className="p-3 pt-0">
+              <div className="grid grid-cols-3 gap-2 text-xs">
                 {cropInfoItems.map((item) => (
                   <div key={item.key} className="flex items-center gap-1.5 p-1 rounded-md bg-muted/50">
                     <item.icon className="h-3 w-3 text-muted-foreground" />
@@ -258,57 +232,87 @@ export default function AiTasksPage() {
                       <span className="text-muted-foreground font-medium">
                         {item.label}
                       </span>
-                      <span className="font-semibold text-muted-foreground/80">--</span>
+                      <span className="font-semibold">
+                        {cropInfo[item.key]}
+                      </span>
                     </div>
                   </div>
                 ))}
               </div>
-          </CardContent>
-        </Card>
-      )}
-
-      <Tabs defaultValue="irrigation" className="w-full">
-        <TabsList className="grid w-full grid-cols-2">
-          <TabsTrigger value="irrigation">Irrigation</TabsTrigger>
-          <TabsTrigger value="fertilizers">Fertilizers</TabsTrigger>
-        </TabsList>
-        <TabsContent value="irrigation" className="mt-4">
-          <Card>
-            <CardHeader>
-              <CardTitle>Irrigation Schedule</CardTitle>
-              <CardDescription>
-                AI-powered irrigation recommendations.
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              <IrrigationRecommendation cropInfo={cropInfo} />
             </CardContent>
           </Card>
-        </TabsContent>
-        <TabsContent value="fertilizers" className="mt-4">
+        ) : (
           <Card>
-            <CardHeader>
-              <CardTitle>Fertilizer Plan</CardTitle>
-              <CardDescription>
-                AI-powered fertilizer application plan.
-              </CardDescription>
+            <CardHeader className="flex flex-row items-center justify-between p-3">
+              <div className="space-y-1">
+                <CardTitle className="text-base">Crop & Field Info</CardTitle>
+              </div>
+              <Button variant="outline" size="sm" onClick={() => setIsFormOpen(true)}>
+                <Pencil className="h-4 w-4 mr-2" />
+                Add Info
+              </Button>
             </CardHeader>
-            <CardContent>
-              <p className={!cropInfo ? 'text-muted-foreground' : ''}>
-                {cropInfo ? 'Your AI-powered fertilizer plan will be displayed here soon.' : placeholderText}
-              </p>
+            <CardContent className="p-3 pt-0">
+              <div className="grid grid-cols-3 gap-2 text-xs">
+                  {cropInfoItems.map((item) => (
+                    <div key={item.key} className="flex items-center gap-1.5 p-1 rounded-md bg-muted/50">
+                      <item.icon className="h-3 w-3 text-muted-foreground" />
+                      <div className="flex flex-col">
+                        <span className="text-muted-foreground font-medium">
+                          {item.label}
+                        </span>
+                        <span className="font-semibold text-muted-foreground/80">--</span>
+                      </div>
+                    </div>
+                  ))}
+                </div>
             </CardContent>
           </Card>
-        </TabsContent>
-      </Tabs>
+        )}
 
-      <CropInfoForm
-        isOpen={isFormOpen}
-        onSave={handleFormSave}
-        onOpenChange={handleFormOpenChange}
-        initialData={cropInfo}
-        isInitialSetup={isInitialSetup}
-      />
-    </div>
+        <Tabs defaultValue="irrigation" className="w-full">
+          <TabsList className="grid w-full grid-cols-2">
+            <TabsTrigger value="irrigation">Irrigation</TabsTrigger>
+            <TabsTrigger value="fertilizers">Fertilizers</TabsTrigger>
+          </TabsList>
+          <TabsContent value="irrigation" className="mt-4">
+            <Card>
+              <CardHeader>
+                <CardTitle>Irrigation Schedule</CardTitle>
+                <CardDescription>
+                  AI-powered irrigation recommendations.
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <IrrigationRecommendation cropInfo={cropInfo} />
+              </CardContent>
+            </Card>
+          </TabsContent>
+          <TabsContent value="fertilizers" className="mt-4">
+            <Card>
+              <CardHeader>
+                <CardTitle>Fertilizer Plan</CardTitle>
+                <CardDescription>
+                  AI-powered fertilizer application plan.
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <p className={!cropInfo ? 'text-muted-foreground' : ''}>
+                  {cropInfo ? 'Your AI-powered fertilizer plan will be displayed here soon.' : placeholderText}
+                </p>
+              </CardContent>
+            </Card>
+          </TabsContent>
+        </Tabs>
+
+        <CropInfoForm
+          isOpen={isFormOpen}
+          onSave={handleFormSave}
+          onOpenChange={handleFormOpenChange}
+          initialData={cropInfo}
+          isInitialSetup={isInitialSetup}
+        />
+      </div>
+    </>
   );
 }

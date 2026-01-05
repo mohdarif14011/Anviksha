@@ -24,7 +24,7 @@ export default function RootLayout({
         />
       </head>
       <body className="font-body antialiased">
-        <main className="pb-24">{children}</main>
+        <main className="pb-24 bg-background">{children}</main>
         <BottomNav />
         <Toaster />
       </body>
