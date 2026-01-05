@@ -129,8 +129,7 @@ function IrrigationRecommendation({ cropInfo }: { cropInfo: CropInfo | null }) {
         <Skeleton className="h-4 w-full" />
         <Skeleton className="h-4 w-full" />
         <div className="flex gap-4 pt-4">
-            <Skeleton className="h-16 w-1/2" />
-            <Skeleton className="h-16 w-1/2" />
+            <Skeleton className="h-16 w-full" />
         </div>
       </div>
     );
@@ -149,7 +148,7 @@ function IrrigationRecommendation({ cropInfo }: { cropInfo: CropInfo | null }) {
     return (
         <div className="space-y-4">
             <p className="leading-relaxed">{recommendation.recommendation}</p>
-            <div className="grid grid-cols-2 gap-4 pt-2">
+            <div className="grid grid-cols-1 gap-4 pt-2">
                 <Card>
                     <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                         <CardTitle className="text-sm font-medium">Next Irrigation</CardTitle>
@@ -161,20 +160,6 @@ function IrrigationRecommendation({ cropInfo }: { cropInfo: CropInfo | null }) {
                         </div>
                         <p className="text-xs text-muted-foreground">
                             {format(new Date(recommendation.nextIrrigationDate), "EEEE")}
-                        </p>
-                    </CardContent>
-                </Card>
-                 <Card>
-                    <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                        <CardTitle className="text-sm font-medium">Water Amount</CardTitle>
-                        <Droplet className="h-4 w-4 text-muted-foreground" />
-                    </CardHeader>
-                    <CardContent>
-                        <div className="text-2xl font-bold">
-                            {recommendation.waterAmountLiters}
-                        </div>
-                        <p className="text-xs text-muted-foreground">
-                            Liters / hectare
                         </p>
                     </CardContent>
                 </Card>
