@@ -17,7 +17,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { useI18n } from '@/lib/i18n';
 
 export function WeatherCard() {
-  const { t } = useI18n();
+  const { t, language } = useI18n();
   const [weather, setWeather] = useState<GetWeatherOutput | null>(null);
   const [selectedDay, setSelectedDay] = useState<DailyWeather | null>(null);
   const [isLoading, setIsLoading] = useState(true);
@@ -29,7 +29,7 @@ export function WeatherCard() {
       setIsLoading(true);
       setError(null);
       try {
-        const result = await getWeather({ location: 'Weilburg, Germany' });
+        const result = await getWeather({ location: 'Weilburg, Germany', language });
         setWeather(result);
         if (result.forecast.length > 0) {
           setSelectedDay(result.forecast[0]);
@@ -42,7 +42,7 @@ export function WeatherCard() {
       }
     };
     fetchWeather();
-  }, []);
+  }, [language]);
 
   const handleDayClick = (day: DailyWeather) => {
     setSelectedDay(day);
