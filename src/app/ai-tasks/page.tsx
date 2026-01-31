@@ -65,19 +65,11 @@ const cropInfoItems = [
   },
 ] as const;
 
-const significantChange = (oldVal: number, newVal: number, threshold = 0.1) => {
-    if (oldVal === 0 && newVal === 0) return false;
-    if (oldVal === 0) return true;
-    return Math.abs((newVal - oldVal) / oldVal) > threshold;
-};
-
-
 function IrrigationRecommendation({ cropInfo }: { cropInfo: CropInfo | null }) {
   const { t, language } = useI18n();
   const [recommendation, setRecommendation] = useState<IrrigationRecommendationOutput | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [lastSensorData, setLastSensorData] = useState(mockSensorData);
 
   const fetchRecommendation = useCallback(async (currentCropInfo: CropInfo) => {
     setIsLoading(true);
@@ -113,7 +105,6 @@ function IrrigationRecommendation({ cropInfo }: { cropInfo: CropInfo | null }) {
       // 3. Get recommendation
       const result = await getIrrigationRecommendation(input);
       setRecommendation(result);
-      setLastSensorData(mockSensorData);
 
     } catch (e) {
       console.error(e);
@@ -139,18 +130,6 @@ function IrrigationRecommendation({ cropInfo }: { cropInfo: CropInfo | null }) {
 
     return () => clearInterval(interval);
   }, [cropInfo, fetchRecommendation]);
-
-
-  useEffect(() => {
-      if(cropInfo){
-        const hasSignificantChange = significantChange(lastSensorData.soilMoisture, mockSensorData.soilMoisture) ||
-                                     significantChange(lastSensorData.temperature, mockSensorData.temperature);
-
-        if (hasSignificantChange) {
-            fetchRecommendation(cropInfo);
-        }
-      }
-  }, [cropInfo, fetchRecommendation, lastSensorData]);
 
   const placeholderText = t('ai_tasks.form_placeholder');
 
