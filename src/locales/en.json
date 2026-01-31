@@ -50,6 +50,7 @@
     "next_irrigation": "Next Irrigation",
     "try_again": "Try again",
     "error_generating_reco": "Failed to generate irrigation recommendation. Please try again later.",
+    "error_generating_fertilizer_reco": "Failed to generate fertilizer recommendation. Please try again later.",
     "crop_type_placeholder": "Select a crop",
     "crop_stage_placeholder": "Select a stage",
     "field_size_placeholder": "e.g., 10",

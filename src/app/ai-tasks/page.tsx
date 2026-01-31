@@ -31,11 +31,14 @@ import {
 import type { CropInfo, SensorData } from '@/lib/types';
 import { CropInfoForm } from '@/components/ai-tasks/crop-info-form';
 import { getIrrigationRecommendation, type IrrigationRecommendationOutput, type IrrigationRecommendationInput } from '@/ai/flows/get-irrigation-recommendation-flow';
+import { getFertilizerRecommendation, type FertilizerRecommendationOutput, type FertilizerRecommendationInput } from '@/ai/flows/get-fertilizer-recommendation-flow';
 import type { GetWeatherOutput } from '@/ai/flows/get-weather-flow';
 import { Skeleton } from '@/components/ui/skeleton';
 import { format } from 'date-fns';
 import { PageHeader } from '@/components/layout/page-header';
 import { useI18n } from '@/lib/i18n';
+import { ProgressCard } from '@/components/dashboard/progress-card';
+
 
 const cropInfoItems = [
   {
@@ -239,6 +242,126 @@ function IrrigationRecommendation({
   return null;
 }
 
+function FertilizerRecommendation({
+  cropInfo,
+  sensorData,
+  isLoading,
+  error,
+}: {
+  cropInfo: CropInfo | null;
+  sensorData: SensorData | null;
+  isLoading: boolean;
+  error: string | null;
+}) {
+  const { t } = useI18n();
+  const [recommendation, setRecommendation] = useState<FertilizerRecommendationOutput | null>(null);
+  const [isRecoLoading, setIsRecoLoading] = useState(false);
+  const [recoError, setRecoError] = useState<string | null>(null);
+
+  const fetchRecommendation = useCallback(async (currentCropInfo: CropInfo, currentSensorData: SensorData) => {
+    setIsRecoLoading(true);
+    setRecoError(null);
+    setRecommendation(null);
+    try {
+      const input: FertilizerRecommendationInput = {
+        cropType: currentCropInfo.cropType,
+        cropStage: currentCropInfo.cropStage,
+        soilType: currentCropInfo.soilType,
+        sensorData: {
+          nitrogen_actual: currentSensorData.nitrogen_actual,
+          phosphorus_actual: currentSensorData.phosphorus_actual,
+          potassium_actual: currentSensorData.potassium_actual,
+        },
+      };
+
+      const result = await getFertilizerRecommendation(input);
+      setRecommendation(result);
+
+    } catch (e) {
+      console.error(e);
+      setRecoError(t('ai_tasks.error_generating_fertilizer_reco'));
+    } finally {
+      setIsRecoLoading(false);
+    }
+  }, [t]);
+
+  useEffect(() => {
+    if (cropInfo && sensorData) {
+      fetchRecommendation(cropInfo, sensorData);
+    }
+  }, [cropInfo, sensorData, fetchRecommendation]);
+
+  const placeholderText = t('ai_tasks.form_placeholder');
+
+  if (!cropInfo) {
+    return <p className="text-muted-foreground">{placeholderText}</p>;
+  }
+
+  const isPageLoading = isLoading || isRecoLoading;
+
+  if (isPageLoading && !recommendation) {
+    return (
+      <div className="space-y-4">
+        <Skeleton className="h-32 w-full" />
+        <Skeleton className="h-4 w-2/3" />
+        <Skeleton className="h-4 w-full" />
+        <div className="grid grid-cols-3 gap-2 pt-4">
+            <Skeleton className="h-[70px] w-full" />
+            <Skeleton className="h-[70px] w-full" />
+            <Skeleton className="h-[70px] w-full" />
+        </div>
+      </div>
+    );
+  }
+
+  const currentError = error || recoError;
+
+  if (currentError) {
+    return (
+        <div className="text-destructive text-center p-4 border border-destructive/50 rounded-lg">
+            <p>{currentError}</p>
+            {recoError && <Button onClick={() => cropInfo && sensorData && fetchRecommendation(cropInfo, sensorData)} variant="link">{t('ai_tasks.try_again')}</Button>}
+        </div>
+    );
+  }
+
+  if (recommendation) {
+    const maxKg = 200; // Reference maximum for progress bar
+    const ureaPercentage = (recommendation.urea / maxKg) * 100;
+    const dapPercentage = (recommendation.dap / maxKg) * 100;
+    const mopPercentage = (recommendation.mop / maxKg) * 100;
+
+    return (
+        <div className="space-y-4">
+            {isRecoLoading && <Loader className="animate-spin h-5 w-5 text-primary absolute right-6 top-6" />}
+            
+            <div className="leading-relaxed space-y-2 pt-2">
+              {recommendation.recommendation.split('\n').filter(line => line.trim()).map((line, index) => {
+                  if (line.trim().startsWith('*')) {
+                      return (
+                          <div key={index} className="flex items-start pl-4">
+                              <span className="mr-2 mt-1 text-primary">&#8226;</span>
+                              <span className="flex-1">{line.replace('*', '').trim()}</span>
+                          </div>
+                      );
+                  }
+                  return <p key={index}>{line}</p>;
+              })}
+            </div>
+
+            <div className="mt-4 grid grid-cols-1 sm:grid-cols-3 gap-2 border-t pt-4">
+              <ProgressCard title={t('dashboard.urea')} value={ureaPercentage} amount={recommendation.urea} />
+              <ProgressCard title={t('dashboard.dap')} value={dapPercentage} amount={recommendation.dap} />
+              <ProgressCard title={t('dashboard.mop')} value={mopPercentage} amount={recommendation.mop} />
+            </div>
+        </div>
+    );
+  }
+
+  return null;
+}
+
+
 export default function AiTasksPage() {
   const { t } = useI18n();
   const { weather, sensorData, isLoading, error } = useAppContext();
@@ -371,10 +494,13 @@ export default function AiTasksPage() {
                   {t('ai_tasks.fertilizer_plan_desc')}
                 </CardDescription>
               </CardHeader>
-              <CardContent>
-                <p className={!cropInfo ? 'text-muted-foreground' : ''}>
-                  {cropInfo ? t('ai_tasks.fertilizer_placeholder') : placeholderText}
-                </p>
+              <CardContent className="relative">
+                 <FertilizerRecommendation
+                    cropInfo={cropInfo}
+                    sensorData={sensorData}
+                    isLoading={isLoading}
+                    error={error}
+                />
               </CardContent>
             </Card>
           </TabsContent>
