@@ -56,7 +56,14 @@
     "field_unit_placeholder": "യൂണിറ്റ്",
     "soil_type_placeholder": "ഒരു മണ്ണിന്റെ തരം തിരഞ്ഞെടുക്കുക",
     "irrigation_method_placeholder": "ഒരു ജലസേചന രീതി തിരഞ്ഞെടുക്കുക",
-    "water_source_placeholder": "ഒരു ജലസ്രോതസ്സ് തിരഞ്ഞെടുക്കുക"
+    "water_source_placeholder": "ഒരു ജലസ്രോതസ്സ് തിരഞ്ഞെടുക്കുക",
+    "current_soil_moisture": "Current soil moisture",
+    "moisture_comment": "Optimal",
+    "three_day_rainfall": "3-day rainfall",
+    "rainfall_comment": "Light showers",
+    "temp_and_humidity": "Temp & Humidity",
+    "temp_comment": "Mild",
+    "crop_soil_info": "Analyzing for '{cropStage}' stage for '{cropType}' in '{soilType}' soil."
   },
   "devices": {
     "device_management": "ഉപകരണ മാനേജ്മെന്റ്",

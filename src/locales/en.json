@@ -56,7 +56,14 @@
     "field_unit_placeholder": "Unit",
     "soil_type_placeholder": "Select a soil type",
     "irrigation_method_placeholder": "Select an irrigation method",
-    "water_source_placeholder": "Select a water source"
+    "water_source_placeholder": "Select a water source",
+    "current_soil_moisture": "Current soil moisture",
+    "moisture_comment": "Optimal",
+    "three_day_rainfall": "3-day rainfall",
+    "rainfall_comment": "Light showers",
+    "temp_and_humidity": "Temp & Humidity",
+    "temp_comment": "Mild",
+    "crop_soil_info": "Analyzing for '{cropStage}' stage for '{cropType}' in '{soilType}' soil."
   },
   "devices": {
     "device_management": "Device Management",

@@ -11,6 +11,12 @@ import {
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Button } from '@/components/ui/button';
 import {
+  Table,
+  TableBody,
+  TableCell,
+  TableRow,
+} from '@/components/ui/table';
+import {
   Leaf,
   Milestone,
   Scaling,
@@ -20,7 +26,6 @@ import {
   Pencil,
   Loader,
   CalendarDays,
-  Droplet,
 } from 'lucide-react';
 import type { CropInfo } from '@/lib/types';
 import { CropInfoForm } from '@/components/ai-tasks/crop-info-form';
@@ -68,18 +73,22 @@ const cropInfoItems = [
 function IrrigationRecommendation({ cropInfo }: { cropInfo: CropInfo | null }) {
   const { t, language } = useI18n();
   const [recommendation, setRecommendation] = useState<IrrigationRecommendationOutput | null>(null);
+  const [weather, setWeather] = useState<GetWeatherOutput | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const fetchRecommendation = useCallback(async (currentCropInfo: CropInfo) => {
     setIsLoading(true);
     setError(null);
+    setRecommendation(null);
+    setWeather(null);
     try {
       // 1. Fetch weather
-      const weather = await getWeather({ location: 'Weilburg, Germany', language });
-      if (!weather || !weather.forecast) {
+      const weatherData = await getWeather({ location: 'Weilburg, Germany', language });
+      if (!weatherData || !weatherData.forecast) {
         throw new Error('Could not fetch weather data.');
       }
+      setWeather(weatherData);
 
       // 2. Prepare inputs for the AI flow
       const input = {
@@ -93,7 +102,7 @@ function IrrigationRecommendation({ cropInfo }: { cropInfo: CropInfo | null }) {
           soilMoisture: mockSensorData.soilMoisture,
           soilTemperature: mockSensorData.soilTemperature,
         },
-        weatherForecast: weather.forecast.map(day => ({
+        weatherForecast: weatherData.forecast.map(day => ({
           day: day.day,
           highTemp: day.highTemp,
           humidity: day.humidity,
@@ -118,7 +127,7 @@ function IrrigationRecommendation({ cropInfo }: { cropInfo: CropInfo | null }) {
     if (cropInfo) {
       fetchRecommendation(cropInfo);
     }
-  }, [cropInfo, fetchRecommendation]);
+  }, [cropInfo, fetchRecommendation, language]);
 
   useEffect(() => {
     const TWO_HOURS = 2 * 60 * 60 * 1000;
@@ -140,11 +149,12 @@ function IrrigationRecommendation({ cropInfo }: { cropInfo: CropInfo | null }) {
   if (isLoading && !recommendation) {
     return (
       <div className="space-y-4">
+        <Skeleton className="h-32 w-full" />
+        <Skeleton className="h-12 w-full" />
         <Skeleton className="h-4 w-2/3" />
         <Skeleton className="h-4 w-full" />
-        <Skeleton className="h-4 w-full" />
         <div className="flex gap-4 pt-4">
-            <Skeleton className="h-16 w-full" />
+            <Skeleton className="h-24 w-full" />
         </div>
       </div>
     );
@@ -159,11 +169,46 @@ function IrrigationRecommendation({ cropInfo }: { cropInfo: CropInfo | null }) {
     );
   }
 
-  if (recommendation) {
+  if (recommendation && weather) {
+    const threeDayRainfall = weather.forecast.slice(0, 3).reduce((acc, day) => acc + day.totalPrecipitation, 0);
+    const currentTemp = weather.forecast[0].highTemp;
+    const currentHumidity = weather.forecast[0].humidity;
+    
     return (
         <div className="space-y-4">
             {isLoading && <Loader className="animate-spin h-5 w-5 text-primary absolute right-6 top-6" />}
-            <div className="leading-relaxed space-y-2">
+            
+            <Card>
+                <CardContent className="p-0">
+                    <Table>
+                        <TableBody>
+                            <TableRow>
+                                <TableCell className="font-medium">{t('ai_tasks.current_soil_moisture')}</TableCell>
+                                <TableCell>{mockSensorData.soilMoisture}%</TableCell>
+                                <TableCell className="text-right text-muted-foreground text-xs">{t('ai_tasks.moisture_comment')}</TableCell>
+                            </TableRow>
+                            <TableRow>
+                                <TableCell className="font-medium">{t('ai_tasks.three_day_rainfall')}</TableCell>
+                                <TableCell>{threeDayRainfall.toFixed(1)}mm</TableCell>
+                                <TableCell className="text-right text-muted-foreground text-xs">{t('ai_tasks.rainfall_comment')}</TableCell>
+                            </TableRow>
+                             <TableRow>
+                                <TableCell className="font-medium">{t('ai_tasks.temp_and_humidity')}</TableCell>
+                                <TableCell>{currentTemp}°C / {currentHumidity}%</TableCell>
+                                <TableCell className="text-right text-muted-foreground text-xs">{t('ai_tasks.temp_comment')}</TableCell>
+                            </TableRow>
+                        </TableBody>
+                    </Table>
+                </CardContent>
+            </Card>
+
+            <Card className="p-3 bg-muted/50">
+                <p className="text-sm text-center text-muted-foreground">
+                    {t('ai_tasks.crop_soil_info', { cropStage: cropInfo.cropStage, cropType: cropInfo.cropType, soilType: cropInfo.soilType })}
+                </p>
+            </Card>
+            
+            <div className="leading-relaxed space-y-2 pt-2">
               {recommendation.recommendation.split('\n').filter(line => line.trim()).map((line, index) => {
                   if (line.trim().startsWith('*')) {
                       return (
@@ -200,7 +245,7 @@ function IrrigationRecommendation({ cropInfo }: { cropInfo: CropInfo | null }) {
 }
 
 export default function AiTasksPage() {
-  const { t, language } = useI18n();
+  const { t } = useI18n();
   const [cropInfo, setCropInfo] = useState<CropInfo | null>(null);
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [isInitialSetup, setIsInitialSetup] = useState(false);

@@ -56,7 +56,14 @@
     "field_unit_placeholder": "इकाई",
     "soil_type_placeholder": "एक मिट्टी का प्रकार चुनें",
     "irrigation_method_placeholder": "एक सिंचाई विधि चुनें",
-    "water_source_placeholder": "एक जल स्रोत चुनें"
+    "water_source_placeholder": "एक जल स्रोत चुनें",
+    "current_soil_moisture": "वर्तमान मिट्टी की नमी",
+    "moisture_comment": "इष्टतम",
+    "three_day_rainfall": "3-दिन की वर्षा",
+    "rainfall_comment": "हलकी बौछारें",
+    "temp_and_humidity": "तापमान और आर्द्रता",
+    "temp_comment": "सौम्य",
+    "crop_soil_info": "'{soilType}' मिट्टी में '{cropType}' के लिए '{cropStage}' चरण का विश्लेषण किया जा रहा है।"
   },
   "devices": {
     "device_management": "उपकरण प्रबंधन",

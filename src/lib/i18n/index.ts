@@ -21,7 +21,7 @@ const translations: Record<string, any> = {
 type I18nContextType = {
   language: string;
   setLanguage: (language: string) => void;
-  t: (key: string) => string;
+  t: (key: string, values?: Record<string, string | number>) => string;
 };
 
 const I18nContext = createContext<I18nContextType | undefined>(undefined);
@@ -29,23 +29,35 @@ const I18nContext = createContext<I18nContextType | undefined>(undefined);
 export const I18nProvider = ({ children }: { children: ReactNode }) => {
   const [language, setLanguage] = useState('en');
 
-  const t = useCallback((key: string) => {
+  const t = useCallback((key: string, values?: Record<string, string | number>) => {
     const keys = key.split('.');
     let result = translations[language];
     for (const k of keys) {
       result = result?.[k];
     }
     
-    if (result !== undefined) {
-      return result;
+    let template = result;
+
+    if (template === undefined) {
+        // Fallback to English
+        let fallback = translations['en'];
+        for (const fk of keys) {
+            fallback = fallback?.[fk];
+        }
+        template = fallback;
     }
 
-    // Fallback to English if key not found in current language
-    let fallback = translations['en'];
-    for (const fk of keys) {
-        fallback = fallback?.[fk];
+    if (template === undefined) {
+        return key;
     }
-    return fallback || key;
+
+    if (values) {
+        return template.replace(/{(\w+)}/g, (placeholderWithBraces: string, placeholder: string) => {
+            return values[placeholder] !== undefined ? String(values[placeholder]) : placeholderWithBraces;
+        });
+    }
+
+    return template;
   }, [language]);
 
   return (
