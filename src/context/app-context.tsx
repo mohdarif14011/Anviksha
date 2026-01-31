@@ -19,11 +19,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
+  // The data fetching function is now stable (no dependencies)
+  // and only handles fetching and setting data/errors.
   const fetchAppData = useCallback(async () => {
-    // Set loading to true only on initial fetch
-    if (!weather) {
-      setIsLoading(true);
-    }
     setError(null);
     try {
       const weatherData = await getWeather({ location: 'Weilburg, Germany' });
@@ -31,20 +29,32 @@ export function AppProvider({ children }: { children: ReactNode }) {
     } catch (e) {
       console.error(e);
       setError('Failed to fetch app data.');
-    } finally {
-      setIsLoading(false);
     }
-  }, [weather]);
+  }, []);
 
+  // This effect now only runs once on mount, handling the initial fetch
+  // and setting up the background refresh interval.
   useEffect(() => {
-    fetchAppData();
+    // We wrap the initial fetch in a function to handle the loading state.
+    const initialFetch = async () => {
+      await fetchAppData();
+      setIsLoading(false);
+    };
+    
+    initialFetch();
 
     const TWO_HOURS = 2 * 60 * 60 * 1000;
     const interval = setInterval(() => {
-      fetchAppData();
+      fetchAppData(); // Subsequent background fetches don't affect the loading state.
     }, TWO_HOURS);
 
     return () => clearInterval(interval);
+  }, [fetchAppData]);
+
+  // A separate function for manual refetches that DOES show a loading spinner.
+  const handleRefetch = useCallback(() => {
+    setIsLoading(true);
+    fetchAppData().finally(() => setIsLoading(false));
   }, [fetchAppData]);
 
   const value = {
@@ -52,7 +62,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     sensorData: mockSensorData,
     isLoading,
     error,
-    refetch: fetchAppData,
+    refetch: handleRefetch,
   };
 
   return <AppContext.Provider value={value}>{children}</AppContext.Provider>;
