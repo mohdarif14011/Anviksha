@@ -2,12 +2,10 @@
 
 import { DashboardHeader } from '@/components/dashboard/header';
 import { SensorCard } from '@/components/dashboard/sensor-card';
-import { mockCropRequirements } from '@/lib/mock-data';
-import { Thermometer, Waves, Beaker, FlaskConical, TestTube2 } from 'lucide-react';
+import { Thermometer, Waves, Beaker, FlaskConical } from 'lucide-react';
 import { WeatherCard } from '@/components/dashboard/weather-card';
 import { FarmSelector } from '@/components/dashboard/farm-selector';
-import { Card, CardHeader, CardContent, CardTitle } from '@/components/ui/card';
-import { calculateFertilizers } from '@/lib/calculations';
+import { Card, CardHeader, CardContent } from '@/components/ui/card';
 import { PageHeader } from '@/components/layout/page-header';
 import { useI18n } from '@/lib/i18n';
 import { useAppContext } from '@/context/app-context';
@@ -35,19 +33,12 @@ export default function Home() {
                 <Skeleton className="h-[92px] w-full" />
                 <Skeleton className="h-[92px] w-full" />
               </div>
-              <div className="mt-2 grid grid-cols-1 sm:grid-cols-3 gap-2 border-t pt-2">
-                <Skeleton className="h-[78px] w-full" />
-                <Skeleton className="h-[78px] w-full" />
-                <Skeleton className="h-[78px] w-full" />
-              </div>
             </CardContent>
           </Card>
         </div>
       </div>
     );
   }
-
-  const fertilizerAmounts = calculateFertilizers(sensorData, mockCropRequirements);
 
   return (
     <div className="bg-background min-h-screen">
@@ -85,38 +76,6 @@ export default function Home() {
                 value={`${sensorData.nitrogen_actual}-${sensorData.phosphorus_actual}-${sensorData.potassium_actual}`}
                 unit="kg/ha"
               />
-              <SensorCard
-                title={t('dashboard.zinc')}
-                icon={<TestTube2 className="h-6 w-6" />}
-                value={sensorData.zinc_actual}
-                unit="kg/ha"
-              />
-            </div>
-            <div className="mt-4 grid grid-cols-1 sm:grid-cols-3 gap-4 border-t pt-4">
-              <Card>
-                <CardHeader className="pb-2">
-                  <CardTitle className="text-sm font-medium">{t('dashboard.urea')}</CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <div className="text-2xl font-bold">{fertilizerAmounts.urea} kg/ha</div>
-                </CardContent>
-              </Card>
-              <Card>
-                <CardHeader className="pb-2">
-                  <CardTitle className="text-sm font-medium">{t('dashboard.dap')}</CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <div className="text-2xl font-bold">{fertilizerAmounts.dap} kg/ha</div>
-                </CardContent>
-              </Card>
-              <Card>
-                <CardHeader className="pb-2">
-                  <CardTitle className="text-sm font-medium">{t('dashboard.mop')}</CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <div className="text-2xl font-bold">{fertilizerAmounts.mop} kg/ha</div>
-                </CardContent>
-              </Card>
             </div>
           </CardContent>
         </Card>

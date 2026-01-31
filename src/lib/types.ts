@@ -6,11 +6,7 @@ export type SensorData = {
   nitrogen_actual: number; // in kg/ha
   phosphorus_actual: number; // in kg/ha
   potassium_actual: number; // in kg/ha
-  zinc_actual: number; // in kg/ha
   electricalConductivity: number;
-  urea: number; // Mock percentage value, may be deprecated
-  dap: number; // Mock percentage value, may be deprecated
-  mop: number; // Mock percentage value, may be deprecated
   soilTemperature: number;
 };
 

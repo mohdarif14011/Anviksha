@@ -18,8 +18,7 @@
     "npk": "NPK",
     "urea": "Urea",
     "dap": "DAP",
-    "mop": "MOP",
-    "zinc": "Zinc"
+    "mop": "MOP"
   },
   "weather": {
     "precip": "Precip.",
