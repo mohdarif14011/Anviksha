@@ -63,7 +63,7 @@
     "rainfall_comment": "हलकी बौछारें",
     "temp_and_humidity": "तापमान और आर्द्रता",
     "temp_comment": "सौम्य",
-    "crop_soil_info": "'{soilType}' मिट्टी में '{cropType}' के लिए '{cropStage}' चरण का विश्लेषण किया जा रहा है।"
+    "crop_soil_info": "{soilType} मिट्टी में {cropType} ({cropStage}) का विश्लेषण।"
   },
   "devices": {
     "device_management": "उपकरण प्रबंधन",

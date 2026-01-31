@@ -57,13 +57,13 @@
     "soil_type_placeholder": "నేల రకాన్ని ఎంచుకోండి",
     "irrigation_method_placeholder": "నీటిపారుదల పద్ధతిని ఎంచుకోండి",
     "water_source_placeholder": "నీటి వనరును ఎంచుకోండి",
-    "current_soil_moisture": "Current soil moisture",
-    "moisture_comment": "Optimal",
-    "three_day_rainfall": "3-day rainfall",
-    "rainfall_comment": "Light showers",
-    "temp_and_humidity": "Temp & Humidity",
-    "temp_comment": "Mild",
-    "crop_soil_info": "Analyzing for '{cropStage}' stage for '{cropType}' in '{soilType}' soil."
+    "current_soil_moisture": "ప్రస్తుత నేల తేమ",
+    "moisture_comment": "సరైనది",
+    "three_day_rainfall": "3-రోజుల వర్షపాతం",
+    "rainfall_comment": "తేలికపాటి జల్లులు",
+    "temp_and_humidity": "ఉష్ణోగ్రత & తేమ",
+    "temp_comment": "తేలికపాటి",
+    "crop_soil_info": "{soilType} నేలలో {cropType} ({cropStage}) కోసం విశ్లేషణ."
   },
   "devices": {
     "device_management": "పరికర నిర్వహణ",
