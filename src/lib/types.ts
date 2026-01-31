@@ -2,12 +2,19 @@ export type SensorData = {
   temperature: number;
   soilMoisture: number;
   phLevel: number;
-  npk: string; // This might be deprecated if we use individual nutrient values
+  npk: string;
   nitrogen_actual: number; // in kg/ha
   phosphorus_actual: number; // in kg/ha
   potassium_actual: number; // in kg/ha
   electricalConductivity: number;
   soilTemperature: number;
+};
+
+export type Farm = {
+  id: string;
+  name: string;
+  location: string;
+  sensorData: SensorData;
 };
 
 export type CropRequirements = {

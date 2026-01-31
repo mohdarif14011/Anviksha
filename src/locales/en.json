@@ -10,15 +10,11 @@
     "save": "Save"
   },
   "dashboard": {
-    "location": "Weilburg, Germany",
     "farm_selector_placeholder": "Select a farm",
     "temperature": "Temperature",
     "soil_moisture": "Soil Moisture",
     "soil_ph": "Soil pH",
-    "npk": "NPK",
-    "urea": "Urea",
-    "dap": "DAP",
-    "mop": "MOP"
+    "npk": "NPK"
   },
   "weather": {
     "precip": "Precip.",

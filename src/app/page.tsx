@@ -4,8 +4,7 @@ import { DashboardHeader } from '@/components/dashboard/header';
 import { SensorCard } from '@/components/dashboard/sensor-card';
 import { Thermometer, Waves, Beaker, FlaskConical } from 'lucide-react';
 import { WeatherCard } from '@/components/dashboard/weather-card';
-import { FarmSelector } from '@/components/dashboard/farm-selector';
-import { Card, CardHeader, CardContent } from '@/components/ui/card';
+import { Card, CardContent } from '@/components/ui/card';
 import { PageHeader } from '@/components/layout/page-header';
 import { useI18n } from '@/lib/i18n';
 import { useAppContext } from '@/context/app-context';
@@ -20,13 +19,10 @@ export default function Home() {
       <div className="bg-background min-h-screen">
         <PageHeader title={t('header.dashboard')} />
         <div className="p-2 space-y-2">
-          <DashboardHeader />
+          <Skeleton className="h-10 w-full" />
           <Skeleton className="h-[76px] w-full" />
           <Card>
-            <CardHeader className="p-2">
-              <Skeleton className="h-10 w-full" />
-            </CardHeader>
-            <CardContent className="p-2 pt-0">
+            <CardContent className="p-2">
               <div className="grid grid-cols-2 gap-2">
                 <Skeleton className="h-[92px] w-full" />
                 <Skeleton className="h-[92px] w-full" />
@@ -47,10 +43,7 @@ export default function Home() {
         <DashboardHeader />
         <WeatherCard />
         <Card>
-          <CardHeader className="p-2">
-            <FarmSelector />
-          </CardHeader>
-          <CardContent className="p-2 pt-0">
+          <CardContent className="p-2">
             <div className="grid grid-cols-2 gap-2">
               <SensorCard
                 title={t('dashboard.temperature')}
