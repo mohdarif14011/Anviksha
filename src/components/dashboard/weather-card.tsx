@@ -1,7 +1,8 @@
 'use client';
 
-import { useEffect, useState } from 'react';
-import { getWeather, type GetWeatherOutput, type DailyWeather } from '@/ai/flows/get-weather-flow';
+import { useState } from 'react';
+import { useAppContext } from '@/context/app-context';
+import { type DailyWeather } from '@/ai/flows/get-weather-flow';
 import { cn } from '@/lib/utils';
 import { Card, CardContent } from '@/components/ui/card';
 import { WeatherIcon } from '@/components/icons/weather-icon';
@@ -18,34 +19,12 @@ import { useI18n } from '@/lib/i18n';
 
 export function WeatherCard() {
   const { t } = useI18n();
-  const [weather, setWeather] = useState<GetWeatherOutput | null>(null);
-  const [selectedDay, setSelectedDay] = useState<DailyWeather | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const { weather, isLoading, error: contextError } = useAppContext();
+  const [dialogDay, setDialogDay] = useState<DailyWeather | null>(null);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
 
-  useEffect(() => {
-    const fetchWeather = async () => {
-      setIsLoading(true);
-      setError(null);
-      try {
-        const result = await getWeather({ location: 'Weilburg, Germany' });
-        setWeather(result);
-        if (result.forecast.length > 0) {
-          setSelectedDay(result.forecast[0]);
-        }
-      } catch (e) {
-        setError('Failed to fetch weather data.');
-        console.error(e);
-      } finally {
-        setIsLoading(false);
-      }
-    };
-    fetchWeather();
-  }, []);
-
   const handleDayClick = (day: DailyWeather) => {
-    setSelectedDay(day);
+    setDialogDay(day);
     setIsDialogOpen(true);
   };
 
@@ -66,6 +45,8 @@ export function WeatherCard() {
       </Card>
     );
   }
+
+  const error = contextError;
 
   if (error || !weather) {
     return (
@@ -88,7 +69,7 @@ export function WeatherCard() {
                   onClick={() => handleDayClick(day)}
                   className={cn(
                     'flex flex-col items-center rounded-lg p-1 text-center transition-colors flex-1 min-w-0',
-                    selectedDay && day.day === selectedDay.day ? 'bg-primary/20' : 'hover:bg-primary/10'
+                    'hover:bg-primary/10'
                   )}
                 >
                   <span className="text-xs font-bold">{day.day}</span>
@@ -100,18 +81,18 @@ export function WeatherCard() {
               </DialogTrigger>
             ))}
           </div>
-          {selectedDay && (
+          {dialogDay && (
             <DialogContent>
               <DialogHeader>
                 <DialogTitle>
-                  {t('weather.hourly_forecast_for')} {selectedDay.day}
+                  {t('weather.hourly_forecast_for')} {dialogDay.day}
                 </DialogTitle>
                 <DialogDescription>
                   {t('weather.precipitation_throughout_day')}
                 </DialogDescription>
               </DialogHeader>
               <div className="grid grid-cols-4 gap-4 text-center">
-                {selectedDay.hourly.map((hour) => (
+                {dialogDay.hourly.map((hour) => (
                   <div key={hour.time} className="flex flex-col items-center p-2 rounded-lg bg-secondary">
                     <span className="text-sm font-medium">{hour.time}</span>
                     <span className="text-lg font-bold">{hour.precipitation}mm</span>

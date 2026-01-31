@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect, useCallback } from 'react';
+import { useAppContext } from '@/context/app-context';
 import {
   Card,
   CardContent,
@@ -27,11 +28,10 @@ import {
   Loader,
   CalendarDays,
 } from 'lucide-react';
-import type { CropInfo } from '@/lib/types';
+import type { CropInfo, SensorData } from '@/lib/types';
 import { CropInfoForm } from '@/components/ai-tasks/crop-info-form';
-import { getIrrigationRecommendation, type IrrigationRecommendationOutput } from '@/ai/flows/get-irrigation-recommendation-flow';
-import { mockSensorData } from '@/lib/mock-data';
-import { getWeather, type GetWeatherOutput } from '@/ai/flows/get-weather-flow';
+import { getIrrigationRecommendation, type IrrigationRecommendationOutput, type IrrigationRecommendationInput } from '@/ai/flows/get-irrigation-recommendation-flow';
+import type { GetWeatherOutput } from '@/ai/flows/get-weather-flow';
 import { Skeleton } from '@/components/ui/skeleton';
 import { format } from 'date-fns';
 import { PageHeader } from '@/components/layout/page-header';
@@ -70,28 +70,30 @@ const cropInfoItems = [
   },
 ] as const;
 
-function IrrigationRecommendation({ cropInfo }: { cropInfo: CropInfo | null }) {
+function IrrigationRecommendation({
+  cropInfo,
+  weather,
+  sensorData,
+  isLoading: isDataLoading,
+  error: dataError,
+}: {
+  cropInfo: CropInfo | null;
+  weather: GetWeatherOutput | null;
+  sensorData: SensorData | null;
+  isLoading: boolean;
+  error: string | null;
+}) {
   const { t } = useI18n();
   const [recommendation, setRecommendation] = useState<IrrigationRecommendationOutput | null>(null);
-  const [weather, setWeather] = useState<GetWeatherOutput | null>(null);
-  const [isLoading, setIsLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [isRecoLoading, setIsRecoLoading] = useState(false);
+  const [recoError, setRecoError] = useState<string | null>(null);
 
-  const fetchRecommendation = useCallback(async (currentCropInfo: CropInfo) => {
-    setIsLoading(true);
-    setError(null);
+  const fetchRecommendation = useCallback(async (currentCropInfo: CropInfo, currentWeather: GetWeatherOutput, currentSensorData: SensorData) => {
+    setIsRecoLoading(true);
+    setRecoError(null);
     setRecommendation(null);
-    setWeather(null);
     try {
-      // 1. Fetch weather
-      const weatherData = await getWeather({ location: 'Weilburg, Germany' });
-      if (!weatherData || !weatherData.forecast) {
-        throw new Error('Could not fetch weather data.');
-      }
-      setWeather(weatherData);
-
-      // 2. Prepare inputs for the AI flow
-      const input = {
+      const input: IrrigationRecommendationInput = {
         cropInfo: {
           cropType: currentCropInfo.cropType,
           cropStage: currentCropInfo.cropStage,
@@ -99,10 +101,10 @@ function IrrigationRecommendation({ cropInfo }: { cropInfo: CropInfo | null }) {
           irrigationMethod: currentCropInfo.irrigationMethod,
         },
         sensorData: {
-          soilMoisture: mockSensorData.soilMoisture,
-          soilTemperature: mockSensorData.soilTemperature,
+          soilMoisture: currentSensorData.soilMoisture,
+          soilTemperature: currentSensorData.soilTemperature,
         },
-        weatherForecast: weatherData.forecast.map(day => ({
+        weatherForecast: currentWeather.forecast.map(day => ({
           day: day.day,
           highTemp: day.highTemp,
           humidity: day.humidity,
@@ -110,40 +112,30 @@ function IrrigationRecommendation({ cropInfo }: { cropInfo: CropInfo | null }) {
         })),
       };
 
-      // 3. Get recommendation
       const result = await getIrrigationRecommendation(input);
       setRecommendation(result);
 
     } catch (e) {
       console.error(e);
-      setError(t('ai_tasks.error_generating_reco'));
+      setRecoError(t('ai_tasks.error_generating_reco'));
     } finally {
-      setIsLoading(false);
+      setIsRecoLoading(false);
     }
   }, [t]);
 
   useEffect(() => {
-    if (cropInfo) {
-      fetchRecommendation(cropInfo);
+    if (cropInfo && weather && sensorData) {
+      fetchRecommendation(cropInfo, weather, sensorData);
     }
-  }, [cropInfo, fetchRecommendation]);
-
-  useEffect(() => {
-    const TWO_HOURS = 2 * 60 * 60 * 1000;
-    const interval = setInterval(() => {
-        if(cropInfo) {
-            fetchRecommendation(cropInfo);
-        }
-    }, TWO_HOURS);
-
-    return () => clearInterval(interval);
-  }, [cropInfo, fetchRecommendation]);
+  }, [cropInfo, weather, sensorData, fetchRecommendation]);
 
   const placeholderText = t('ai_tasks.form_placeholder');
 
   if (!cropInfo) {
     return <p className="text-muted-foreground">{placeholderText}</p>;
   }
+
+  const isLoading = isDataLoading || isRecoLoading;
 
   if (isLoading && !recommendation) {
     return (
@@ -159,23 +151,27 @@ function IrrigationRecommendation({ cropInfo }: { cropInfo: CropInfo | null }) {
     );
   }
 
+  const error = dataError || recoError;
+
   if (error) {
     return (
         <div className="text-destructive text-center p-4 border border-destructive/50 rounded-lg">
             <p>{error}</p>
-            <Button onClick={() => cropInfo && fetchRecommendation(cropInfo)} variant="link">{t('ai_tasks.try_again')}</Button>
+            {recoError && <Button onClick={() => cropInfo && weather && sensorData && fetchRecommendation(cropInfo, weather, sensorData)} variant="link">{t('ai_tasks.try_again')}</Button>}
         </div>
     );
   }
 
-  if (recommendation && weather) {
+  if (recommendation && weather && sensorData) {
     const threeDayRainfall = weather.forecast.slice(0, 3).reduce((acc, day) => acc + day.totalPrecipitation, 0);
-    const currentTemp = weather.forecast[0].highTemp;
+    const threeDayForecast = weather.forecast.slice(0, 3);
+    const minTemp = Math.min(...threeDayForecast.map(d => d.lowTemp));
+    const maxTemp = Math.max(...threeDayForecast.map(d => d.highTemp));
     const currentHumidity = weather.forecast[0].humidity;
     
     return (
         <div className="space-y-4">
-            {isLoading && <Loader className="animate-spin h-5 w-5 text-primary absolute right-6 top-6" />}
+            {isRecoLoading && <Loader className="animate-spin h-5 w-5 text-primary absolute right-6 top-6" />}
             
             <Card>
                 <CardContent className="p-0">
@@ -183,7 +179,7 @@ function IrrigationRecommendation({ cropInfo }: { cropInfo: CropInfo | null }) {
                         <TableBody>
                             <TableRow>
                                 <TableCell className="font-medium">{t('ai_tasks.current_soil_moisture')}</TableCell>
-                                <TableCell>{mockSensorData.soilMoisture}%</TableCell>
+                                <TableCell>{sensorData.soilMoisture}%</TableCell>
                                 <TableCell className="text-right text-muted-foreground text-xs">{t('ai_tasks.moisture_comment')}</TableCell>
                             </TableRow>
                             <TableRow>
@@ -193,7 +189,7 @@ function IrrigationRecommendation({ cropInfo }: { cropInfo: CropInfo | null }) {
                             </TableRow>
                              <TableRow>
                                 <TableCell className="font-medium">{t('ai_tasks.temp_and_humidity')}</TableCell>
-                                <TableCell>{currentTemp}°C / {currentHumidity}%</TableCell>
+                                <TableCell>{minTemp}-{maxTemp}°C / {currentHumidity}%</TableCell>
                                 <TableCell className="text-right text-muted-foreground text-xs">{t('ai_tasks.temp_comment')}</TableCell>
                             </TableRow>
                         </TableBody>
@@ -245,6 +241,7 @@ function IrrigationRecommendation({ cropInfo }: { cropInfo: CropInfo | null }) {
 
 export default function AiTasksPage() {
   const { t } = useI18n();
+  const { weather, sensorData, isLoading, error } = useAppContext();
   const [cropInfo, setCropInfo] = useState<CropInfo | null>(null);
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [isInitialSetup, setIsInitialSetup] = useState(false);
@@ -356,7 +353,13 @@ export default function AiTasksPage() {
                 </CardDescription>
               </CardHeader>
               <CardContent className="relative">
-                <IrrigationRecommendation cropInfo={cropInfo} />
+                <IrrigationRecommendation
+                  cropInfo={cropInfo}
+                  weather={weather}
+                  sensorData={sensorData}
+                  isLoading={isLoading}
+                  error={error}
+                />
               </CardContent>
             </Card>
           </TabsContent>
