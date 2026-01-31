@@ -38,7 +38,6 @@ const IrrigationRecommendationInputSchema = z.object({
   cropInfo: CropInfoSchema,
   sensorData: SensorDataSchema,
   weatherForecast: WeatherForecastSchema,
-  language: z.string().describe('The language for the response (e.g., "en", "hi", "ta").'),
 });
 export type IrrigationRecommendationInput = z.infer<typeof IrrigationRecommendationInputSchema>;
 
@@ -59,7 +58,6 @@ const prompt = ai.definePrompt({
     input: { schema: IrrigationRecommendationInputSchema },
     output: { schema: IrrigationRecommendationOutputSchema },
     prompt: `You are an expert agronomist specializing in precision irrigation. Your task is to provide a detailed irrigation recommendation for the next 3 days.
-The response must be in the following language: {{language}}.
 
 Analyze the following data:
 
@@ -90,7 +88,7 @@ Analyze the following data:
     4.  If the adjusted water need is significant and soil moisture is below the optimal threshold, recommend irrigation.
     5.  Specify the best date for the next irrigation. The recommendation should be a clear, concise paragraph explaining the reasoning.
 
-Provide a concise, actionable recommendation based on your analysis. The recommendation should consist of a brief summary followed by a bulleted list of key actions or observations. Use markdown for the bullet points (e.g., "* Action 1"). The response must be in the following language: {{language}}.
+Provide a concise, actionable recommendation based on your analysis. The recommendation should consist of a brief summary followed by a bulleted list of key actions or observations. Use markdown for the bullet points (e.g., "* Action 1").
 `,
 });
 

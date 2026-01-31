@@ -71,7 +71,7 @@ const cropInfoItems = [
 ] as const;
 
 function IrrigationRecommendation({ cropInfo }: { cropInfo: CropInfo | null }) {
-  const { t, language } = useI18n();
+  const { t } = useI18n();
   const [recommendation, setRecommendation] = useState<IrrigationRecommendationOutput | null>(null);
   const [weather, setWeather] = useState<GetWeatherOutput | null>(null);
   const [isLoading, setIsLoading] = useState(false);
@@ -84,7 +84,7 @@ function IrrigationRecommendation({ cropInfo }: { cropInfo: CropInfo | null }) {
     setWeather(null);
     try {
       // 1. Fetch weather
-      const weatherData = await getWeather({ location: 'Weilburg, Germany', language });
+      const weatherData = await getWeather({ location: 'Weilburg, Germany' });
       if (!weatherData || !weatherData.forecast) {
         throw new Error('Could not fetch weather data.');
       }
@@ -108,7 +108,6 @@ function IrrigationRecommendation({ cropInfo }: { cropInfo: CropInfo | null }) {
           humidity: day.humidity,
           totalPrecipitation: day.totalPrecipitation,
         })),
-        language,
       };
 
       // 3. Get recommendation
@@ -121,13 +120,13 @@ function IrrigationRecommendation({ cropInfo }: { cropInfo: CropInfo | null }) {
     } finally {
       setIsLoading(false);
     }
-  }, [t, language]);
+  }, [t]);
 
   useEffect(() => {
     if (cropInfo) {
       fetchRecommendation(cropInfo);
     }
-  }, [cropInfo, fetchRecommendation, language]);
+  }, [cropInfo, fetchRecommendation]);
 
   useEffect(() => {
     const TWO_HOURS = 2 * 60 * 60 * 1000;
