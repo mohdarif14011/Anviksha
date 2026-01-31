@@ -37,7 +37,6 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { format } from 'date-fns';
 import { PageHeader } from '@/components/layout/page-header';
 import { useI18n } from '@/lib/i18n';
-import { ProgressCard } from '@/components/dashboard/progress-card';
 
 
 const cropInfoItems = [
@@ -305,10 +304,10 @@ function FertilizerRecommendation({
         <Skeleton className="h-32 w-full" />
         <Skeleton className="h-4 w-2/3" />
         <Skeleton className="h-4 w-full" />
-        <div className="grid grid-cols-3 gap-2 pt-4">
-            <Skeleton className="h-[70px] w-full" />
-            <Skeleton className="h-[70px] w-full" />
-            <Skeleton className="h-[70px] w-full" />
+        <div className="grid grid-cols-3 gap-4 pt-4">
+            <Skeleton className="h-[100px] w-full" />
+            <Skeleton className="h-[100px] w-full" />
+            <Skeleton className="h-[100px] w-full" />
         </div>
       </div>
     );
@@ -326,11 +325,6 @@ function FertilizerRecommendation({
   }
 
   if (recommendation) {
-    const maxKg = 200; // Reference maximum for progress bar
-    const ureaPercentage = (recommendation.urea / maxKg) * 100;
-    const dapPercentage = (recommendation.dap / maxKg) * 100;
-    const mopPercentage = (recommendation.mop / maxKg) * 100;
-
     return (
         <div className="space-y-4">
             {isRecoLoading && <Loader className="animate-spin h-5 w-5 text-primary absolute right-6 top-6" />}
@@ -349,10 +343,31 @@ function FertilizerRecommendation({
               })}
             </div>
 
-            <div className="mt-4 grid grid-cols-1 sm:grid-cols-3 gap-2 border-t pt-4">
-              <ProgressCard title={t('dashboard.urea')} value={ureaPercentage} amount={recommendation.urea} />
-              <ProgressCard title={t('dashboard.dap')} value={dapPercentage} amount={recommendation.dap} />
-              <ProgressCard title={t('dashboard.mop')} value={mopPercentage} amount={recommendation.mop} />
+            <div className="mt-4 grid grid-cols-1 sm:grid-cols-3 gap-4 border-t pt-4">
+                <Card>
+                    <CardHeader className="pb-2">
+                        <CardTitle className="text-sm font-medium">{t('dashboard.urea')}</CardTitle>
+                    </CardHeader>
+                    <CardContent>
+                        <div className="text-2xl font-bold">{recommendation.urea} kg/ha</div>
+                    </CardContent>
+                </Card>
+                <Card>
+                    <CardHeader className="pb-2">
+                        <CardTitle className="text-sm font-medium">{t('dashboard.dap')}</CardTitle>
+                    </CardHeader>
+                    <CardContent>
+                        <div className="text-2xl font-bold">{recommendation.dap} kg/ha</div>
+                    </CardContent>
+                </Card>
+                <Card>
+                    <CardHeader className="pb-2">
+                        <CardTitle className="text-sm font-medium">{t('dashboard.mop')}</CardTitle>
+                    </CardHeader>
+                    <CardContent>
+                        <div className="text-2xl font-bold">{recommendation.mop} kg/ha</div>
+                    </CardContent>
+                </Card>
             </div>
         </div>
     );
