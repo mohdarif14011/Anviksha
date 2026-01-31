@@ -7,7 +7,6 @@
   },
   "common": {
     "back": "Back",
-    "change_language": "Change language",
     "save": "Save"
   },
   "dashboard": {
@@ -19,7 +18,8 @@
     "npk": "NPK",
     "urea": "Urea",
     "dap": "DAP",
-    "mop": "MOP"
+    "mop": "MOP",
+    "zinc": "Zinc"
   },
   "weather": {
     "precip": "Precip.",
@@ -75,9 +75,9 @@
     "description": "Application settings will be available here."
   },
   "bottom_nav": {
-      "home": "Home",
-      "ai_tasks": "AI tasks",
-      "devices": "Devices",
-      "settings": "Settings"
+    "home": "Home",
+    "ai_tasks": "AI tasks",
+    "devices": "Devices",
+    "settings": "Settings"
   }
 }

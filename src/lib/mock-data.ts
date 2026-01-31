@@ -9,6 +9,7 @@ export const mockSensorData: SensorData = {
   nitrogen_actual: 20, // kg/ha
   phosphorus_actual: 15, // kg/ha
   potassium_actual: 30, // kg/ha
+  zinc_actual: 5, // in kg/ha
   electricalConductivity: 1.2,
   urea: 75, // Original mock percentage
   dap: 60, // Original mock percentage
