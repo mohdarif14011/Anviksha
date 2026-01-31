@@ -163,7 +163,19 @@ function IrrigationRecommendation({ cropInfo }: { cropInfo: CropInfo | null }) {
     return (
         <div className="space-y-4">
             {isLoading && <Loader className="animate-spin h-5 w-5 text-primary absolute right-6 top-6" />}
-            <p className="leading-relaxed">{recommendation.recommendation}</p>
+            <div className="leading-relaxed space-y-2">
+              {recommendation.recommendation.split('\n').filter(line => line.trim()).map((line, index) => {
+                  if (line.trim().startsWith('*')) {
+                      return (
+                          <div key={index} className="flex items-start pl-4">
+                              <span className="mr-2 mt-1 text-primary">&#8226;</span>
+                              <span className="flex-1">{line.replace('*', '').trim()}</span>
+                          </div>
+                      );
+                  }
+                  return <p key={index}>{line}</p>;
+              })}
+            </div>
             <div className="grid grid-cols-1 gap-4 pt-2">
                 <Card>
                     <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">

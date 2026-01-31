@@ -43,7 +43,7 @@ const IrrigationRecommendationInputSchema = z.object({
 export type IrrigationRecommendationInput = z.infer<typeof IrrigationRecommendationInputSchema>;
 
 const IrrigationRecommendationOutputSchema = z.object({
-  recommendation: z.string().describe('A detailed, actionable irrigation recommendation for the next 3 days.'),
+  recommendation: z.string().describe('A detailed, actionable irrigation recommendation for the next 3 days, formatted with a summary and bullet points.'),
   nextIrrigationDate: z.string().describe("The suggested date for the next irrigation, in 'YYYY-MM-DD' format."),
 });
 export type IrrigationRecommendationOutput = z.infer<typeof IrrigationRecommendationOutputSchema>;
@@ -90,7 +90,7 @@ Analyze the following data:
     4.  If the adjusted water need is significant and soil moisture is below the optimal threshold, recommend irrigation.
     5.  Specify the best date for the next irrigation. The recommendation should be a clear, concise paragraph explaining the reasoning.
 
-Provide a concise, actionable recommendation based on your analysis. The response must be in the following language: {{language}}.
+Provide a concise, actionable recommendation based on your analysis. The recommendation should consist of a brief summary followed by a bulleted list of key actions or observations. Use markdown for the bullet points (e.g., "* Action 1"). The response must be in the following language: {{language}}.
 `,
 });
 
@@ -113,7 +113,7 @@ const getIrrigationRecommendationFlow = ai.defineFlow(
         // Return mock data
         const nextIrrigation = addDays(new Date(), 2);
         return {
-          recommendation: "Based on current soil moisture and the weather forecast, a light irrigation is recommended in 2 days to maintain optimal growing conditions. The upcoming forecast shows minimal rain, so this will prevent the soil from drying out too much.",
+          recommendation: "Based on current soil moisture and the weather forecast, a light irrigation is recommended in 2 days to maintain optimal growing conditions.\n* The upcoming forecast shows minimal rain.\n* This will prevent the soil from drying out too much.",
           nextIrrigationDate: format(nextIrrigation, 'yyyy-MM-dd'),
         };
       }
