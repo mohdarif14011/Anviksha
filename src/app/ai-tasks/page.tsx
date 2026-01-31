@@ -301,13 +301,13 @@ function FertilizerRecommendation({
   if (isPageLoading && !recommendation) {
     return (
       <div className="space-y-4">
-        <Skeleton className="h-32 w-full" />
+        <Skeleton className="h-24 w-full" />
         <Skeleton className="h-4 w-2/3" />
         <Skeleton className="h-4 w-full" />
-        <div className="grid grid-cols-3 gap-4 pt-4">
-            <Skeleton className="h-[100px] w-full" />
-            <Skeleton className="h-[100px] w-full" />
-            <Skeleton className="h-[100px] w-full" />
+        <div className="space-y-2 pt-4 border-t">
+            <Skeleton className="h-4 w-1/2" />
+            <Skeleton className="h-4 w-1/2" />
+            <Skeleton className="h-4 w-1/2" />
         </div>
       </div>
     );
@@ -343,31 +343,19 @@ function FertilizerRecommendation({
               })}
             </div>
 
-            <div className="mt-4 grid grid-cols-1 sm:grid-cols-3 gap-4 border-t pt-4">
-                <Card>
-                    <CardHeader className="pb-2">
-                        <CardTitle className="text-sm font-medium">{t('dashboard.urea')}</CardTitle>
-                    </CardHeader>
-                    <CardContent>
-                        <div className="text-2xl font-bold">{recommendation.urea} kg/ha</div>
-                    </CardContent>
-                </Card>
-                <Card>
-                    <CardHeader className="pb-2">
-                        <CardTitle className="text-sm font-medium">{t('dashboard.dap')}</CardTitle>
-                    </CardHeader>
-                    <CardContent>
-                        <div className="text-2xl font-bold">{recommendation.dap} kg/ha</div>
-                    </CardContent>
-                </Card>
-                <Card>
-                    <CardHeader className="pb-2">
-                        <CardTitle className="text-sm font-medium">{t('dashboard.mop')}</CardTitle>
-                    </CardHeader>
-                    <CardContent>
-                        <div className="text-2xl font-bold">{recommendation.mop} kg/ha</div>
-                    </CardContent>
-                </Card>
+            <div className="mt-4 border-t pt-4 space-y-2">
+                <div className="flex items-start pl-4">
+                    <span className="mr-2 mt-1 text-primary">&#8226;</span>
+                    <span className="flex-1">{t('dashboard.urea')}: <span className="font-bold">{recommendation.urea} kg/ha</span></span>
+                </div>
+                <div className="flex items-start pl-4">
+                    <span className="mr-2 mt-1 text-primary">&#8226;</span>
+                    <span className="flex-1">{t('dashboard.dap')}: <span className="font-bold">{recommendation.dap} kg/ha</span></span>
+                </div>
+                <div className="flex items-start pl-4">
+                    <span className="mr-2 mt-1 text-primary">&#8226;</span>
+                    <span className="flex-1">{t('dashboard.mop')}: <span className="font-bold">{recommendation.mop} kg/ha</span></span>
+                </div>
             </div>
         </div>
     );
