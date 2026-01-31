@@ -6,7 +6,7 @@ import { mockCropRequirements } from '@/lib/mock-data';
 import { Thermometer, Waves, Beaker, FlaskConical, TestTube2 } from 'lucide-react';
 import { WeatherCard } from '@/components/dashboard/weather-card';
 import { FarmSelector } from '@/components/dashboard/farm-selector';
-import { Card, CardHeader, CardContent } from '@/components/ui/card';
+import { Card, CardHeader, CardContent, CardTitle } from '@/components/ui/card';
 import { calculateFertilizers } from '@/lib/calculations';
 import { PageHeader } from '@/components/layout/page-header';
 import { useI18n } from '@/lib/i18n';
