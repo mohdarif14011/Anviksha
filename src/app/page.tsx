@@ -5,7 +5,6 @@ import { SensorCard } from '@/components/dashboard/sensor-card';
 import { Thermometer, Waves, Beaker, FlaskConical } from 'lucide-react';
 import { WeatherCard } from '@/components/dashboard/weather-card';
 import { Card, CardContent } from '@/components/ui/card';
-import { PageHeader } from '@/components/layout/page-header';
 import { useI18n } from '@/lib/i18n';
 import { useAppContext } from '@/context/app-context';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -17,7 +16,6 @@ export default function Home() {
   if (isLoading) {
     return (
       <div className="bg-background min-h-screen">
-        <PageHeader title={t('header.dashboard')} />
         <div className="p-2 space-y-2">
           <Skeleton className="h-10 w-full" />
           <Skeleton className="h-[76px] w-full" />
@@ -38,7 +36,6 @@ export default function Home() {
 
   return (
     <div className="bg-background min-h-screen">
-      <PageHeader title={t('header.dashboard')} />
       <div className="p-2 space-y-2">
         <DashboardHeader />
         <WeatherCard />
