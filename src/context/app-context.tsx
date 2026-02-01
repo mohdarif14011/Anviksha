@@ -84,7 +84,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
         setSelectedFarmId(null);
       }
     }
-  }, [isFarmsLoading, farms, selectedFarmId]); // Correctly depend on the data and its loading state.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isFarmsLoading, JSON.stringify(farms), selectedFarmId]);
 
   // Derive the selected farm object
   const selectedFarm = useMemo(() => {
