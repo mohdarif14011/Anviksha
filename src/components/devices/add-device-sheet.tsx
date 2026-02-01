@@ -60,13 +60,14 @@ interface AddDeviceSheetProps {
   onDeviceAdd: (deviceDetails: DeviceCreationData) => void;
 }
 
-
-const LocationMapPicker = ({
+const MapLoader = ({
   form,
   t,
+  apiKey,
 }: {
   form: UseFormReturn<FormSchemaType>;
   t: (key: string) => string;
+  apiKey: string;
 }) => {
   const { toast } = useToast();
   const [mapCenter, setMapCenter] = useState({ lat: 51.0834196, lng: 10.4234469 });
@@ -74,7 +75,7 @@ const LocationMapPicker = ({
 
   const { isLoaded, loadError } = useJsApiLoader({
     id: 'google-map-script',
-    googleMapsApiKey: process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY!,
+    googleMapsApiKey: apiKey,
   });
 
   const handleMapClick = (e: google.maps.MapMouseEvent) => {
@@ -121,7 +122,6 @@ const LocationMapPicker = ({
     )
   }
 
-
   return (
      <FormField
       control={form.control}
@@ -131,7 +131,17 @@ const LocationMapPicker = ({
           <FormLabel>{t('devices.device_location_label')}</FormLabel>
           <FormControl>
             <div>
-              {isLoaded ? (
+              {!isLoaded ? (
+                <>
+                    <Skeleton className="h-64 w-full" />
+                    <Input
+                      readOnly
+                      value={field.value || ''}
+                      placeholder={t('devices.device_location_placeholder_map')}
+                      className="mt-2 bg-muted"
+                    />
+                </>
+              ) : (
                 <div className="h-64 w-full rounded-md overflow-hidden border">
                   <GoogleMap
                     mapContainerStyle={{ width: '100%', height: '100%' }}
@@ -142,8 +152,6 @@ const LocationMapPicker = ({
                     {markerPosition && <Marker position={markerPosition} />}
                   </GoogleMap>
                 </div>
-              ) : (
-                <Skeleton className="h-64 w-full" />
               )}
               <Input
                 readOnly
@@ -161,6 +169,40 @@ const LocationMapPicker = ({
 };
 
 
+const LocationMapPicker = ({
+  form,
+  t,
+}: {
+  form: UseFormReturn<FormSchemaType>;
+  t: (key: string) => string;
+}) => {
+  const apiKey = process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY;
+
+  if (!apiKey || apiKey.trim() === '') {
+    return (
+      <FormField
+        control={form.control}
+        name="location"
+        render={({ field }) => (
+          <FormItem>
+            <FormLabel>{t('devices.device_location_label')}</FormLabel>
+            <FormControl>
+              <Input placeholder={t('devices.device_location_placeholder')} {...field} />
+            </FormControl>
+            <FormDescription>
+              {t('devices.maps_api_key_missing')}
+            </FormDescription>
+            <FormMessage />
+          </FormItem>
+        )}
+      />
+    );
+  }
+
+  return <MapLoader form={form} t={t} apiKey={apiKey} />;
+};
+
+
 export function AddDeviceSheet({ isOpen, onOpenChange, onDeviceAdd }: AddDeviceSheetProps) {
   const { t } = useI18n();
   const { toast } = useToast();
@@ -168,8 +210,6 @@ export function AddDeviceSheet({ isOpen, onOpenChange, onDeviceAdd }: AddDeviceS
   const [step, setStep] = useState(1);
   const [hasCameraPermission, setHasCameraPermission] = useState<boolean | null>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
-
-  const hasGoogleMapsKey = process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY ? process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY.trim() !== '' : false;
 
   const form = useForm<FormSchemaType>({
     resolver: zodResolver(formSchema),
@@ -253,27 +293,7 @@ export function AddDeviceSheet({ isOpen, onOpenChange, onDeviceAdd }: AddDeviceS
         return (
           <>
             <FormField control={form.control} name="deviceName" render={({ field }) => (<FormItem><FormLabel>{t('devices.device_name_label')}</FormLabel><FormControl><Input placeholder={t('devices.device_name_placeholder')} {...field} /></FormControl><FormMessage /></FormItem>)} />
-            
-            {hasGoogleMapsKey ? (
-              <LocationMapPicker form={form} t={t} />
-            ) : (
-              <FormField
-                control={form.control}
-                name="location"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>{t('devices.device_location_label')}</FormLabel>
-                    <FormControl>
-                      <Input placeholder={t('devices.device_location_placeholder')} {...field} />
-                    </FormControl>
-                    <FormDescription>
-                      {t('devices.maps_api_key_missing')}
-                    </FormDescription>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-            )}
+            <LocationMapPicker form={form} t={t} />
           </>
         );
       case 3:
