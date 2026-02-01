@@ -61,20 +61,28 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const { data: farmsData, isLoading: isFarmsLoading } = useCollection<Farm>(farmsQuery);
   const farms = useMemo(() => farmsData || [], [farmsData]);
 
+  // Create a stable JSON string representation of the farms array.
+  const farmsJson = useMemo(() => JSON.stringify(farms), [farms]);
+
   useEffect(() => {
+    // Parse the stable string back into an array for use within the effect.
+    const currentFarms: Farm[] = JSON.parse(farmsJson);
+
     if (isFarmsLoading) {
       return;
     }
 
-    const selectedFarmExists = selectedFarmId && farms.some(f => f.id === selectedFarmId);
+    const selectedFarmExists = selectedFarmId && currentFarms.some(f => f.id === selectedFarmId);
 
-    if (!isInitialFarmSelectionDone.current && farms.length > 0) {
-      setSelectedFarmId(farms[0].id);
+    // This logic now runs ONLY when the actual content of the farms changes.
+    if (!isInitialFarmSelectionDone.current && currentFarms.length > 0) {
+      setSelectedFarmId(currentFarms[0].id);
       isInitialFarmSelectionDone.current = true;
     } else if (selectedFarmId && !selectedFarmExists) {
-      setSelectedFarmId(farms[0]?.id || null);
+      setSelectedFarmId(currentFarms[0]?.id || null);
     }
-  }, [farms, isFarmsLoading, selectedFarmId]);
+  }, [farmsJson, isFarmsLoading, selectedFarmId]); // Dependency is now stable.
+
 
   const selectedFarm = useMemo(() => {
     if (!selectedFarmId || farms.length === 0) {
