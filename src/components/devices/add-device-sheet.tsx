@@ -23,6 +23,7 @@ import { useI18n } from '@/lib/i18n';
 interface AddDeviceSheetProps {
   isOpen: boolean;
   onOpenChange: (isOpen: boolean) => void;
+  onDeviceAdd: (deviceDetails: { deviceName: string; location: string }) => void;
 }
 
 const formSchema = z.object({
@@ -31,7 +32,7 @@ const formSchema = z.object({
 });
 
 
-export function AddDeviceSheet({ isOpen, onOpenChange }: AddDeviceSheetProps) {
+export function AddDeviceSheet({ isOpen, onOpenChange, onDeviceAdd }: AddDeviceSheetProps) {
   const { t } = useI18n();
   const { toast } = useToast();
   const [step, setStep] = useState(1);
@@ -88,7 +89,7 @@ export function AddDeviceSheet({ isOpen, onOpenChange }: AddDeviceSheetProps) {
   }, [isOpen, form]);
 
   function onSubmit(values: z.infer<typeof formSchema>) {
-    console.log(values);
+    onDeviceAdd(values);
     toast({
       title: t('devices.device_added_title'),
       description: `${values.deviceName} at ${values.location}`,
