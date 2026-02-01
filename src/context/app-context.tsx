@@ -14,16 +14,17 @@ import type { Device, SensorData } from '@/lib/types';
 import {
   useFirestore,
   useCollection,
+  useDoc,
   useMemoFirebase,
   useUser,
   initiateAnonymousSignIn,
   useAuth,
 } from '@/firebase';
-import { collection, query, where } from 'firebase/firestore';
+import { collection, query, where, doc } from 'firebase/firestore';
 
 interface AppContextType {
   weather: GetWeatherOutput | null;
-  sensorData: SensorData | null;
+  sensorData: (SensorData & { id: string }) | null;
   isLoading: boolean;
   error: string | null;
   refetch: () => void;
@@ -62,23 +63,25 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const { data: devices, isLoading: isDevicesLoading } = useCollection<Device>(devicesQuery);
 
   useEffect(() => {
+    // This effect ensures a device is always selected if available.
     if (isDevicesLoading) {
       return;
     }
     
     const deviceList = devices || [];
-
     const currentSelectionIsValid = deviceList.some(d => d.id === selectedDeviceId);
 
-    if (!currentSelectionIsValid) {
-      if (deviceList.length > 0) {
-        setSelectedDeviceId(deviceList[0].id);
-      } else if (selectedDeviceId !== null) {
-        setSelectedDeviceId(null);
-      }
+    if (selectedDeviceId === null && deviceList.length > 0) {
+      // If no device is selected and there are devices, select the first one.
+      setSelectedDeviceId(deviceList[0].id);
+    } else if (selectedDeviceId !== null && !currentSelectionIsValid && deviceList.length > 0) {
+      // If the selected device is no longer valid (e.g., deleted), select the first one.
+      setSelectedDeviceId(deviceList[0].id);
+    } else if (deviceList.length === 0 && selectedDeviceId !== null) {
+      // If there are no devices, clear the selection.
+      setSelectedDeviceId(null);
     }
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isDevicesLoading, JSON.stringify(devices), selectedDeviceId]);
+  }, [isDevicesLoading, devices, selectedDeviceId]);
 
   const selectedDevice = useMemo(() => {
     if (!selectedDeviceId || !devices) {
@@ -86,6 +89,14 @@ export function AppProvider({ children }: { children: ReactNode }) {
     }
     return devices.find(device => device.id === selectedDeviceId) || null;
   }, [devices, selectedDeviceId]);
+
+  // Fetch sensor data for the selected device
+  const sensorDocRef = useMemoFirebase(() => {
+    if (!selectedDeviceId) return null;
+    return doc(firestore, 'sensors', selectedDeviceId);
+  }, [firestore, selectedDeviceId]);
+
+  const { data: sensorData, isLoading: isSensorDataLoading } = useDoc<SensorData>(sensorDocRef);
 
   const fetchAppData = useCallback(async (location: string) => {
     setWeatherLoading(true);
@@ -120,13 +131,13 @@ export function AppProvider({ children }: { children: ReactNode }) {
     // This will be handled by Firestore listeners now
   };
 
-  const isLoading = isUserLoading || isDevicesLoading || (!!selectedDeviceId && isWeatherLoading);
+  const isLoading = isUserLoading || isDevicesLoading || (!!selectedDeviceId && (isWeatherLoading || isSensorDataLoading));
   
   const deviceList = devices || [];
 
   const value = {
     weather,
-    sensorData: selectedDevice?.sensorData || null,
+    sensorData,
     isLoading,
     error,
     refetch: handleRefetch,

@@ -15,7 +15,7 @@
     },
     "Device": {
       "title": "Device",
-      "description": "Represents a sensor device and its associated farm information.",
+      "description": "Represents a sensor device.",
       "type": "object",
       "properties": {
         "name": {
@@ -27,49 +27,121 @@
         "userId": {
           "type": "string"
         },
-        "sensorData": {
-          "type": "object",
-          "properties": {
-            "temperature": { "type": "number" },
-            "soilMoisture": { "type": "number" },
-            "phLevel": { "type": "number" },
-            "npk": { "type": "string" },
-            "nitrogen_actual": { "type": "number" },
-            "phosphorus_actual": { "type": "number" },
-            "potassium_actual": { "type": "number" },
-            "electricalConductivity": { "type": "number" },
-            "soilTemperature": { "type": "number" }
-          }
-        },
         "type": {
           "type": "string",
-          "enum": ["Sensor", "Camera"]
+          "enum": [
+            "Sensor",
+            "Camera"
+          ]
         },
         "status": {
           "type": "string",
-          "enum": ["Online", "Offline"]
+          "enum": [
+            "Online",
+            "Offline"
+          ]
         },
         "imageUrl": {
           "type": "string"
         }
       },
-      "required": ["name", "location", "userId", "type", "status", "sensorData"]
+      "required": [
+        "name",
+        "location",
+        "userId",
+        "type",
+        "status"
+      ]
+    },
+    "SensorData": {
+      "title": "Sensor Data",
+      "description": "Represents sensor readings from a device. The document ID should match the device ID.",
+      "type": "object",
+      "properties": {
+        "temperature": {
+          "type": "number"
+        },
+        "soilMoisture": {
+          "type": "number"
+        },
+        "phLevel": {
+          "type": "number"
+        },
+        "npk": {
+          "type": "string"
+        },
+        "nitrogen_actual": {
+          "type": "number"
+        },
+        "phosphorus_actual": {
+          "type": "number"
+        },
+        "potassium_actual": {
+          "type": "number"
+        },
+        "electricalConductivity": {
+          "type": "number"
+        },
+        "soilTemperature": {
+          "type": "number"
+        },
+        "userId": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "temperature",
+        "soilMoisture",
+        "phLevel",
+        "npk",
+        "nitrogen_actual",
+        "phosphorus_actual",
+        "potassium_actual",
+        "electricalConductivity",
+        "soilTemperature",
+        "userId"
+      ]
     },
     "CropInfo": {
       "title": "Crop Info",
       "description": "Represents crop information for a device/farm.",
       "type": "object",
       "properties": {
-        "cropType": { "type": "string" },
-        "cropStage": { "type": "string" },
-        "fieldSize": { "type": "string" },
-        "soilType": { "type": "string" },
-        "irrigationMethod": { "type": "string" },
-        "waterSource": { "type": "string" },
-        "deviceId": { "type": "string" },
-        "userId": { "type": "string" }
+        "cropType": {
+          "type": "string"
+        },
+        "cropStage": {
+          "type": "string"
+        },
+        "fieldSize": {
+          "type": "string"
+        },
+        "soilType": {
+          "type": "string"
+        },
+        "irrigationMethod": {
+          "type": "string"
+        },
+        "waterSource": {
+          "type": "string"
+        },
+        "deviceId": {
+          "type": "string"
+        },
+        "userId": {
+          "type": "string"
+        }
       },
-      "required": ["cropType", "cropStage", "fieldSize", "soilType", "irrigationMethod", "waterSource", "deviceId", "userId"]
+      "required": [
+        "cropType",
+        "cropStage",
+        "fieldSize",
+        "soilType",
+        "irrigationMethod",
+        "waterSource",
+        "deviceId",
+        "userId"
+      ]
     }
   },
   "auth": {
@@ -88,13 +160,19 @@
       "schema": {
         "$ref": "#/backend/entities/Device"
       },
-      "description": "Stores device and farm information."
+      "description": "Stores device information."
+    },
+    "/sensors/{sensorId}": {
+      "schema": {
+        "$ref": "#/backend/entities/SensorData"
+      },
+      "description": "Stores the latest sensor readings for a device. The document ID (sensorId) must match the deviceId."
     },
     "/cropInfo/{cropInfoId}": {
-        "schema": {
-            "$ref": "#/backend/entities/CropInfo"
-        },
-        "description": "Stores crop information for a device, with a composite ID of userId_deviceId."
+      "schema": {
+        "$ref": "#/backend/entities/CropInfo"
+      },
+      "description": "Stores crop information for a device, with a composite ID of userId_deviceId."
     }
   }
 }

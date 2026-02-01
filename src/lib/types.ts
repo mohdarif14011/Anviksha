@@ -8,6 +8,7 @@ export type SensorData = {
   potassium_actual: number; // in kg/ha
   electricalConductivity: number;
   soilTemperature: number;
+  userId: string;
 };
 
 export type Device = {
@@ -15,7 +16,6 @@ export type Device = {
   name: string;
   location: string;
   userId: string;
-  sensorData: SensorData;
   type: 'Sensor' | 'Camera';
   status: 'Online' | 'Offline';
   imageUrl?: string;

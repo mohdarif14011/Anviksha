@@ -12,11 +12,12 @@ import { DeviceList } from '@/components/devices/device-list';
 import {
   useFirestore,
   addDocumentNonBlocking,
+  setDocumentNonBlocking,
   useCollection,
   useUser,
   useMemoFirebase,
 } from '@/firebase';
-import { collection, query, where } from 'firebase/firestore';
+import { collection, query, where, doc } from 'firebase/firestore';
 import { Skeleton } from '@/components/ui/skeleton';
 
 export default function DevicesPage() {
@@ -44,19 +45,31 @@ export default function DevicesPage() {
       type: 'Sensor',
       status: 'Online',
       userId: user.uid,
-      sensorData: {
-        temperature: 21,
-        soilMoisture: 55,
-        phLevel: 6.7,
-        npk: '10-5-5',
-        nitrogen_actual: 10,
-        phosphorus_actual: 5,
-        potassium_actual: 5,
-        electricalConductivity: 1.1,
-        soilTemperature: 23,
-      },
     };
-    addDocumentNonBlocking(collection(firestore, 'devices'), newDevice);
+    
+    const devicePromise = addDocumentNonBlocking(collection(firestore, 'devices'), newDevice);
+
+    devicePromise.then(deviceRef => {
+        if (deviceRef) {
+            const deviceId = deviceRef.id;
+    
+            const initialSensorData = {
+                temperature: 21,
+                soilMoisture: 55,
+                phLevel: 6.7,
+                npk: '10-5-5',
+                nitrogen_actual: 10,
+                phosphorus_actual: 5,
+                potassium_actual: 5,
+                electricalConductivity: 1.1,
+                soilTemperature: 23,
+                userId: user.uid,
+            };
+            
+            const sensorDocRef = doc(firestore, 'sensors', deviceId);
+            setDocumentNonBlocking(sensorDocRef, initialSensorData, { merge: false });
+        }
+    });
   };
 
   return (
