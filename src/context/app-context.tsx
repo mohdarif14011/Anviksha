@@ -8,7 +8,6 @@ import {
   ReactNode,
   useCallback,
   useMemo,
-  useRef,
 } from 'react';
 import { getWeather, type GetWeatherOutput } from '@/ai/flows/get-weather-flow';
 import type { Farm, SensorData } from '@/lib/types';
@@ -45,45 +44,50 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [isWeatherLoading, setWeatherLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [selectedFarmId, setSelectedFarmId] = useState<string | null>(null);
-  const isInitialFarmSelectionDone = useRef(false);
 
+  // Effect for anonymous sign-in
   useEffect(() => {
     if (!user && !isUserLoading && auth) {
       initiateAnonymousSignIn(auth);
     }
   }, [user, isUserLoading, auth]);
 
+  // Memoized Firestore query for farms
   const farmsQuery = useMemoFirebase(() => {
     if (!user?.uid) return null;
     return query(collection(firestore, 'farms'), where('userId', '==', user.uid));
   }, [firestore, user?.uid]);
 
+  // Fetch farms data
   const { data: farmsData, isLoading: isFarmsLoading } = useCollection<Farm>(farmsQuery);
+
+  // Memoized list of farms. Always an array.
   const farms = useMemo(() => farmsData || [], [farmsData]);
 
-  // Create a stable JSON string representation of the farms array.
+  // Create a stable JSON string representation of the farms array to use as a dependency.
   const farmsJson = useMemo(() => JSON.stringify(farms), [farms]);
 
+  // Effect to manage the selected farm ID
   useEffect(() => {
-    // Parse the stable string back into an array for use within the effect.
     const currentFarms: Farm[] = JSON.parse(farmsJson);
 
     if (isFarmsLoading) {
       return;
     }
 
-    const selectedFarmExists = selectedFarmId && currentFarms.some(f => f.id === selectedFarmId);
-
-    // This logic now runs ONLY when the actual content of the farms changes.
-    if (!isInitialFarmSelectionDone.current && currentFarms.length > 0) {
-      setSelectedFarmId(currentFarms[0].id);
-      isInitialFarmSelectionDone.current = true;
-    } else if (selectedFarmId && !selectedFarmExists) {
-      setSelectedFarmId(currentFarms[0]?.id || null);
+    const currentSelectionIsValid = currentFarms.some(f => f.id === selectedFarmId);
+    
+    // If we have farms, but the selection is not valid (or not set), pick the first farm.
+    if (currentFarms.length > 0 && !currentSelectionIsValid) {
+        setSelectedFarmId(currentFarms[0].id);
+    } 
+    // If we have no farms, ensure selection is cleared.
+    else if (currentFarms.length === 0 && selectedFarmId) {
+        setSelectedFarmId(null);
     }
-  }, [farmsJson, isFarmsLoading, selectedFarmId]); // Dependency is now stable.
+  }, [farmsJson, isFarmsLoading, selectedFarmId]);
 
-
+  // Derive the selected farm object
   const selectedFarm = useMemo(() => {
     if (!selectedFarmId || farms.length === 0) {
       return null;
@@ -92,6 +96,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   }, [farms, selectedFarmId]);
 
 
+  // Fetch weather data for the selected farm
   const fetchAppData = useCallback(async (location: string) => {
     setWeatherLoading(true);
     setError(null);
