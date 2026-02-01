@@ -93,7 +93,8 @@
     "device_location_placeholder_map": "Click on the map to select a location",
     "device_name_label": "Device Name",
     "device_name_placeholder": "e.g., Verdant Valley Sensor",
-    "device_added_title": "Device Added"
+    "device_added_title": "Device Added",
+    "maps_api_key_missing": "To select location via map, add NEXT_PUBLIC_GOOGLE_MAPS_API_KEY to your .env file."
   },
   "settings": {
     "title": "Settings",
