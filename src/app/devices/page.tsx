@@ -24,29 +24,29 @@ export default function DevicesPage() {
   const { t } = useI18n();
   const { user } = useUser();
   const firestore = useFirestore();
-  const { selectedFarm } = useAppContext();
+  const { selectedFarmId } = useAppContext();
   const [isSheetOpen, setIsSheetOpen] = useState(false);
 
   const devicesQuery = useMemoFirebase(() => {
-    if (!user || !selectedFarm) return null;
+    if (!user || !selectedFarmId) return null;
     return query(
       collection(firestore, 'devices'),
       where('userId', '==', user.uid),
-      where('farmId', '==', selectedFarm.id)
+      where('farmId', '==', selectedFarmId)
     );
-  }, [firestore, user, selectedFarm]);
+  }, [firestore, user, selectedFarmId]);
 
   const { data: devices, isLoading } = useCollection<Device>(devicesQuery);
 
   const handleAddDevice = (deviceDetails: { deviceName: string; location: string }) => {
-    if (!user || !selectedFarm) return;
+    if (!user || !selectedFarmId) return;
 
-    const newDevice = {
+    const newDevice: Omit<Device, 'id'> = {
       name: deviceDetails.deviceName,
       location: deviceDetails.location,
       type: 'Sensor', // Defaulting to sensor for now
       status: 'Online',
-      farmId: selectedFarm.id,
+      farmId: selectedFarmId,
       userId: user.uid,
     };
     addDocumentNonBlocking(collection(firestore, 'devices'), newDevice);
@@ -59,7 +59,7 @@ export default function DevicesPage() {
         <Card>
           <CardHeader className="flex flex-row items-center justify-between">
             <CardTitle>{t('devices.device_management')}</CardTitle>
-            <Button onClick={() => setIsSheetOpen(true)} disabled={!selectedFarm}>
+            <Button onClick={() => setIsSheetOpen(true)} disabled={!selectedFarmId}>
               <Plus className="mr-2 h-4 w-4" />
               {t('devices.add_new_device')}
             </Button>

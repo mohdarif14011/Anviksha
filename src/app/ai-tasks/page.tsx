@@ -377,31 +377,31 @@ function FertilizerRecommendation({
 
 export default function AiTasksPage() {
   const { t } = useI18n();
-  const { weather, sensorData, isLoading, error, selectedFarm } = useAppContext();
+  const { weather, sensorData, isLoading, error, selectedFarmId } = useAppContext();
   const firestore = useFirestore();
   const { user } = useUser();
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [isInitialSetup, setIsInitialSetup] = useState(false);
 
   const cropInfoDocRef = useMemoFirebase(() => {
-    if (!user || !selectedFarm) return null;
-    return doc(firestore, 'cropInfo', `${user.uid}_${selectedFarm.id}`);
-  }, [firestore, user, selectedFarm]);
+    if (!user || !selectedFarmId) return null;
+    return doc(firestore, 'cropInfo', `${user.uid}_${selectedFarmId}`);
+  }, [firestore, user, selectedFarmId]);
   
   const { data: cropInfo, isLoading: isCropInfoLoading } = useDoc<CropInfo>(cropInfoDocRef);
 
   useEffect(() => {
-    if (!isCropInfoLoading && !cropInfo && selectedFarm) {
+    if (!isCropInfoLoading && !cropInfo && selectedFarmId) {
       setIsFormOpen(true);
       setIsInitialSetup(true);
     }
-  }, [isCropInfoLoading, cropInfo, selectedFarm]);
+  }, [isCropInfoLoading, cropInfo, selectedFarmId]);
 
   const handleFormSave = (data: Omit<CropInfo, 'farmId' | 'userId'>) => {
-    if (!user || !selectedFarm) return;
+    if (!user || !selectedFarmId) return;
     const fullCropInfo = {
         ...data,
-        farmId: selectedFarm.id,
+        farmId: selectedFarmId,
         userId: user.uid,
     }
     // This will be handled by the form now
@@ -464,7 +464,7 @@ export default function AiTasksPage() {
               <div className="space-y-1">
                 <CardTitle className="text-base">{t('ai_tasks.crop_field_info')}</CardTitle>
               </div>
-              <Button variant="outline" size="sm" onClick={() => setIsFormOpen(true)} disabled={!selectedFarm}>
+              <Button variant="outline" size="sm" onClick={() => setIsFormOpen(true)} disabled={!selectedFarmId}>
                 <Pencil className="h-4 w-4 mr-2" />
                 {t('ai_tasks.add_info')}
               </Button>
