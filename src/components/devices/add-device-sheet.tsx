@@ -26,6 +26,8 @@ import { useToast } from '@/hooks/use-toast';
 import { Alert, AlertTitle, AlertDescription } from '@/components/ui/alert';
 import { ArrowLeft } from 'lucide-react';
 import { useI18n } from '@/lib/i18n';
+import { GoogleMap, useJsApiLoader, Marker } from '@react-google-maps/api';
+import { Skeleton } from '@/components/ui/skeleton';
 
 // Options for form dropdowns
 const cropTypeOptions = ['Corn', 'Wheat', 'Soybeans', 'Rice', 'Potatoes', 'Cotton', 'Sugarcane', 'Barley', 'Grapes', 'Apples', 'Tomatoes', 'Lettuce'];
@@ -65,6 +67,14 @@ export function AddDeviceSheet({ isOpen, onOpenChange, onDeviceAdd }: AddDeviceS
   const [step, setStep] = useState(1);
   const [hasCameraPermission, setHasCameraPermission] = useState<boolean | null>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
+
+  const [mapCenter, setMapCenter] = useState({ lat: 51.0834196, lng: 10.4234469 }); // Default to center of Germany
+  const [markerPosition, setMarkerPosition] = useState<{ lat: number, lng: number} | null>(null);
+
+  const { isLoaded } = useJsApiLoader({
+    id: 'google-map-script',
+    googleMapsApiKey: process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY || ''
+  });
 
   const form = useForm<FormSchemaType>({
     resolver: zodResolver(formSchema),
@@ -115,6 +125,7 @@ export function AddDeviceSheet({ isOpen, onOpenChange, onDeviceAdd }: AddDeviceS
       setStep(1);
       form.reset();
       setHasCameraPermission(null);
+      setMarkerPosition(null);
     }
   }, [isOpen, form]);
 
@@ -125,6 +136,29 @@ export function AddDeviceSheet({ isOpen, onOpenChange, onDeviceAdd }: AddDeviceS
       description: `${values.deviceName} at ${values.location}`,
     });
     onOpenChange(false);
+  };
+
+  const handleMapClick = (e: google.maps.MapMouseEvent) => {
+    if (e.latLng) {
+      const lat = e.latLng.lat();
+      const lng = e.latLng.lng();
+      setMarkerPosition({ lat, lng });
+
+      const geocoder = new window.google.maps.Geocoder();
+      geocoder.geocode({ location: { lat, lng } }, (results, status) => {
+        if (status === 'OK') {
+          if (results && results[0]) {
+            form.setValue('location', results[0].formatted_address, { shouldValidate: true });
+          } else {
+            form.setValue('location', `${lat.toFixed(6)}, ${lng.toFixed(6)}`, { shouldValidate: true });
+            toast({ variant: 'destructive', title: 'Could not find address', description: 'Saving coordinates instead.' });
+          }
+        } else {
+          form.setValue('location', `${lat.toFixed(6)}, ${lng.toFixed(6)}`, { shouldValidate: true });
+          toast({ variant: 'destructive', title: `Geocode was not successful: ${status}`, description: 'Saving coordinates instead.' });
+        }
+      });
+    }
   };
 
   const handleNextStep = () => setStep(prev => prev + 1);
@@ -148,7 +182,41 @@ export function AddDeviceSheet({ isOpen, onOpenChange, onDeviceAdd }: AddDeviceS
         return (
           <>
             <FormField control={form.control} name="deviceName" render={({ field }) => (<FormItem><FormLabel>{t('devices.device_name_label')}</FormLabel><FormControl><Input placeholder={t('devices.device_name_placeholder')} {...field} /></FormControl><FormMessage /></FormItem>)} />
-            <FormField control={form.control} name="location" render={({ field }) => (<FormItem><FormLabel>{t('devices.device_location_label')}</FormLabel><FormControl><Input placeholder={t('devices.device_location_placeholder')} {...field} /></FormControl><FormMessage /></FormItem>)} />
+            
+             <FormField
+              control={form.control}
+              name="location"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>{t('devices.device_location_label')}</FormLabel>
+                  <FormControl>
+                    <div>
+                      {isLoaded ? (
+                        <div className="h-64 w-full rounded-md overflow-hidden border">
+                          <GoogleMap
+                            mapContainerStyle={{ width: '100%', height: '100%' }}
+                            center={mapCenter}
+                            zoom={6}
+                            onClick={handleMapClick}
+                          >
+                            {markerPosition && <Marker position={markerPosition} />}
+                          </GoogleMap>
+                        </div>
+                      ) : (
+                        <Skeleton className="h-64 w-full" />
+                      )}
+                      <Input
+                        readOnly
+                        value={field.value || ''}
+                        placeholder={t('devices.device_location_placeholder_map')}
+                        className="mt-2"
+                      />
+                    </div>
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
           </>
         );
       case 3:

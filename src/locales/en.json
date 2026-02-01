@@ -90,6 +90,7 @@
     "simulate_scan_button": "Simulate Scan & Continue",
     "device_location_label": "Device Location",
     "device_location_placeholder": "e.g., Weilburg, Germany",
+    "device_location_placeholder_map": "Click on the map to select a location",
     "device_name_label": "Device Name",
     "device_name_placeholder": "e.g., Verdant Valley Sensor",
     "device_added_title": "Device Added"
