@@ -2,15 +2,17 @@
 
 import type { Device } from '@/lib/types';
 import { Card } from '@/components/ui/card';
-import { Camera, Cpu } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Camera, Cpu, Pencil } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import Image from 'next/image';
 
 interface DeviceListProps {
     devices: Device[];
+    onEdit: (device: Device) => void;
 }
 
-export function DeviceList({ devices }: DeviceListProps) {
+export function DeviceList({ devices, onEdit }: DeviceListProps) {
     if (devices.length === 0) {
         return <p className="text-center text-muted-foreground py-8">No devices found.</p>
     }
@@ -49,6 +51,9 @@ export function DeviceList({ devices }: DeviceListProps) {
                             device.status === 'Online' ? 'bg-green-500' : 'bg-red-500'
                         )} />
                         <span className="text-sm text-muted-foreground">{device.status}</span>
+                         <Button variant="ghost" size="icon" onClick={() => onEdit(device)}>
+                            <Pencil className="h-4 w-4" />
+                        </Button>
                     </div>
                 </Card>
             ))}

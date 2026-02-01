@@ -7,7 +7,8 @@
   },
   "common": {
     "back": "Back",
-    "save": "Save"
+    "save": "Save",
+    "next": "Next"
   },
   "dashboard": {
     "device_selector_placeholder": "Select a device",
@@ -18,7 +19,10 @@
     "edit_location_title": "Edit Device Location",
     "edit_location_desc": "Update the location to get accurate weather forecasts.",
     "location_label": "Location",
-    "location_placeholder": "e.g., Oakland, CA"
+    "location_placeholder": "e.g., Oakland, CA",
+    "urea": "Urea",
+    "dap": "DAP",
+    "mop": "MOP"
   },
   "weather": {
     "precip": "Precip.",
@@ -44,7 +48,7 @@
     "irrigation_schedule_desc": "AI-powered irrigation recommendations.",
     "fertilizer_plan_title": "Fertilizer Plan",
     "fertilizer_plan_desc": "AI-powered fertilizer application plan.",
-    "form_placeholder": "Please fill out your crop and field information above to receive AI-powered recommendations.",
+    "form_placeholder": "Please add and select a device to receive AI-powered recommendations.",
     "fertilizer_placeholder": "Your AI-powered fertilizer plan will be displayed here soon.",
     "next_irrigation": "Next Irrigation",
     "try_again": "Try again",
@@ -70,8 +74,13 @@
     "description": "Device management features will be available here.",
     "add_new_device": "Add New Device",
     "no_devices": "You have no devices yet. Add one to get started.",
+    "no_devices_add_one": "No devices found. Please add one from the Devices tab to get started.",
     "step1_title": "Step 1: Scan QR Code",
     "step1_desc": "Point your camera at the QR code on your device.",
+    "step2_title": "Step 2: Add Device Details",
+    "step2_desc": "Provide a name and location for your new device.",
+    "step3_title": "Step 3: Crop & Field Details",
+    "step3_desc": "Provide information about your crop and field for AI recommendations.",
     "camera_permission_needed": "Camera permission is needed to scan the QR code.",
     "requesting_camera": "Requesting camera access...",
     "camera_access_denied_title": "Camera Access Denied",
@@ -79,8 +88,6 @@
     "camera_access_required_title": "Camera Access Required",
     "camera_access_required_desc": "Please allow camera access in your browser to scan the QR code.",
     "simulate_scan_button": "Simulate Scan & Continue",
-    "step2_title": "Step 2: Add Device Details",
-    "step2_desc": "Provide a name and location for your new device.",
     "device_location_label": "Device Location",
     "device_location_placeholder": "e.g., Weilburg, Germany",
     "device_name_label": "Device Name",

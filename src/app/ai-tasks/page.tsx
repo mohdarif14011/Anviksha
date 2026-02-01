@@ -18,18 +18,10 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import {
-  Leaf,
-  Milestone,
-  Scaling,
-  Layers,
-  Droplets,
-  Waves,
-  Pencil,
   Loader,
   CalendarDays,
 } from 'lucide-react';
 import type { Device, SensorData } from '@/lib/types';
-import { CropInfoForm } from '@/components/ai-tasks/crop-info-form';
 import { getIrrigationRecommendation, type IrrigationRecommendationOutput, type IrrigationRecommendationInput } from '@/ai/flows/get-irrigation-recommendation-flow';
 import { getFertilizerRecommendation, type FertilizerRecommendationOutput, type FertilizerRecommendationInput } from '@/ai/flows/get-fertilizer-recommendation-flow';
 import type { GetWeatherOutput } from '@/ai/flows/get-weather-flow';
@@ -39,40 +31,8 @@ import { PageHeader } from '@/components/layout/page-header';
 import { useI18n } from '@/lib/i18n';
 import { useFirestore, updateDocumentNonBlocking } from '@/firebase';
 import { doc } from 'firebase/firestore';
+import { DeviceSelector } from '@/components/dashboard/device-selector';
 
-
-const cropInfoItems = [
-  {
-    key: 'cropType',
-    labelKey: 'ai_tasks.crop_type',
-    icon: Leaf,
-  },
-  {
-    key: 'cropStage',
-    labelKey: 'ai_tasks.crop_stage',
-    icon: Milestone,
-  },
-  {
-    key: 'fieldSize',
-    labelKey: 'ai_tasks.field_size',
-    icon: Scaling,
-  },
-  {
-    key: 'soilType',
-    labelKey: 'ai_tasks.soil_type',
-    icon: Layers,
-  },
-  {
-    key: 'irrigationMethod',
-    labelKey: 'ai_tasks.irrigation',
-    icon: Droplets,
-  },
-  {
-    key: 'waterSource',
-    labelKey: 'ai_tasks.water_source',
-    icon: Waves,
-  },
-] as const;
 
 function IrrigationRecommendation({
   device,
@@ -409,142 +369,74 @@ function FertilizerRecommendation({
 
 export default function AiTasksPage() {
   const { t } = useI18n();
-  const { weather, sensorData, isLoading, error, selectedDevice, selectedDeviceId } = useAppContext();
-  const [isFormOpen, setIsFormOpen] = useState(false);
-  const [isInitialSetup, setIsInitialSetup] = useState(false);
-  
-  useEffect(() => {
-    if (!isLoading && selectedDevice && !selectedDevice.cropType) {
-      setIsFormOpen(true);
-      setIsInitialSetup(true);
-    }
-  }, [isLoading, selectedDevice]);
-
-
-  const handleFormOpenChange = (open: boolean) => {
-    setIsFormOpen(open);
-    if (isInitialSetup && !open) {
-      setIsInitialSetup(false);
-    }
-  }
+  const { weather, sensorData, isLoading, error, selectedDevice } = useAppContext();
 
   return (
     <>
-      <PageHeader title={t('header.ai_tasks')} />
+      <PageHeader title={t('header.ai_tasks')} actions={<DeviceSelector />} />
       <div className="p-4 space-y-4">
         {isLoading && !selectedDevice ? (
-            <Skeleton className="h-32 w-full" />
-        ) : selectedDevice ? (
-          <Card>
-            <CardHeader className="flex flex-row items-center justify-between p-3">
-              <div className="space-y-1">
-                <CardTitle className="text-base">{t('ai_tasks.crop_field_info')}</CardTitle>
-              </div>
-              <Button variant="ghost" size="icon" onClick={() => setIsFormOpen(true)}>
-                <Pencil className="h-4 w-4" />
-              </Button>
-            </CardHeader>
-            <CardContent className="p-3 pt-0">
-            {selectedDevice.cropType ? (
-              <div className="grid grid-cols-3 gap-2 text-xs">
-                {cropInfoItems.map((item) => (
-                  <div key={item.key} className="flex items-center gap-1.5 p-1 rounded-md bg-muted/50">
-                    <item.icon className="h-3 w-3 text-muted-foreground" />
-                    <div className="flex flex-col">
-                      <span className="text-muted-foreground font-medium">
-                        {t(item.labelKey)}
-                      </span>
-                      <span className="font-semibold">
-                        {selectedDevice[item.key as keyof Device]}
-                      </span>
-                    </div>
-                  </div>
-                ))}
-              </div>
-               ) : (
-                <div className="grid grid-cols-3 gap-2 text-xs">
-                    {cropInfoItems.map((item) => (
-                      <div key={item.key} className="flex items-center gap-1.5 p-1 rounded-md bg-muted/50">
-                        <item.icon className="h-3 w-3 text-muted-foreground" />
-                        <div className="flex flex-col">
-                          <span className="text-muted-foreground font-medium">
-                             {t(item.labelKey)}
-                          </span>
-                          <span className="font-semibold text-muted-foreground/80">--</span>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-              )}
-            </CardContent>
-          </Card>
+             <div className="space-y-4">
+                <Skeleton className="h-24 w-full" />
+                <Skeleton className="h-4 w-2/3" />
+                <Skeleton className="h-4 w-full" />
+                <div className="space-y-2 pt-4 border-t">
+                    <Skeleton className="h-4 w-1/2" />
+                    <Skeleton className="h-4 w-1/2" />
+                    <Skeleton className="h-4 w-1/2" />
+                </div>
+            </div>
+        ) : !selectedDevice ? (
+             <Card>
+                 <CardContent className="p-3 pt-6">
+                    <p className="text-sm text-center text-muted-foreground">{t('devices.no_devices_add_one')}</p>
+                 </CardContent>
+             </Card>
         ) : (
-          <Card>
-            <CardHeader className="flex flex-row items-center justify-between p-3">
-              <div className="space-y-1">
-                <CardTitle className="text-base">{t('ai_tasks.crop_field_info')}</CardTitle>
-              </div>
-              <Button variant="outline" size="sm" onClick={() => setIsFormOpen(true)} disabled={!selectedDeviceId}>
-                <Pencil className="h-4 w-4 mr-2" />
-                {t('ai_tasks.add_info')}
-              </Button>
-            </CardHeader>
-             <CardContent className="p-3 pt-0">
-                <p className="text-sm text-muted-foreground">{t('ai_tasks.form_placeholder')}</p>
-             </CardContent>
-          </Card>
+             <Tabs defaultValue="irrigation" className="w-full">
+                <TabsList className="grid w-full grid-cols-2">
+                    <TabsTrigger value="irrigation">{t('ai_tasks.irrigation_tab')}</TabsTrigger>
+                    <TabsTrigger value="fertilizers">{t('ai_tasks.fertilizers_tab')}</TabsTrigger>
+                </TabsList>
+                <TabsContent value="irrigation" className="mt-4">
+                    <Card>
+                    <CardHeader>
+                        <CardTitle>{t('ai_tasks.irrigation_schedule_title')}</CardTitle>
+                        <CardDescription>
+                        {t('ai_tasks.irrigation_schedule_desc')}
+                        </CardDescription>
+                    </CardHeader>
+                    <CardContent className="relative">
+                        <IrrigationRecommendation
+                        device={selectedDevice}
+                        weather={weather}
+                        sensorData={sensorData}
+                        isLoading={isLoading}
+                        error={error}
+                        />
+                    </CardContent>
+                    </Card>
+                </TabsContent>
+                <TabsContent value="fertilizers" className="mt-4">
+                    <Card>
+                    <CardHeader>
+                        <CardTitle>{t('ai_tasks.fertilizer_plan_title')}</CardTitle>
+                        <CardDescription>
+                        {t('ai_tasks.fertilizer_plan_desc')}
+                        </CardDescription>
+                    </CardHeader>
+                    <CardContent className="relative">
+                        <FertilizerRecommendation
+                            device={selectedDevice}
+                            sensorData={sensorData}
+                            isLoading={isLoading}
+                            error={error}
+                        />
+                    </CardContent>
+                    </Card>
+                </TabsContent>
+            </Tabs>
         )}
-
-        <Tabs defaultValue="irrigation" className="w-full">
-          <TabsList className="grid w-full grid-cols-2">
-            <TabsTrigger value="irrigation">{t('ai_tasks.irrigation_tab')}</TabsTrigger>
-            <TabsTrigger value="fertilizers">{t('ai_tasks.fertilizers_tab')}</TabsTrigger>
-          </TabsList>
-          <TabsContent value="irrigation" className="mt-4">
-            <Card>
-              <CardHeader>
-                <CardTitle>{t('ai_tasks.irrigation_schedule_title')}</CardTitle>
-                <CardDescription>
-                  {t('ai_tasks.irrigation_schedule_desc')}
-                </CardDescription>
-              </CardHeader>
-              <CardContent className="relative">
-                <IrrigationRecommendation
-                  device={selectedDevice}
-                  weather={weather}
-                  sensorData={sensorData}
-                  isLoading={isLoading}
-                  error={error}
-                />
-              </CardContent>
-            </Card>
-          </TabsContent>
-          <TabsContent value="fertilizers" className="mt-4">
-            <Card>
-              <CardHeader>
-                <CardTitle>{t('ai_tasks.fertilizer_plan_title')}</CardTitle>
-                <CardDescription>
-                  {t('ai_tasks.fertilizer_plan_desc')}
-                </CardDescription>
-              </CardHeader>
-              <CardContent className="relative">
-                 <FertilizerRecommendation
-                    device={selectedDevice}
-                    sensorData={sensorData}
-                    isLoading={isLoading}
-                    error={error}
-                />
-              </CardContent>
-            </Card>
-          </TabsContent>
-        </Tabs>
-
-        <CropInfoForm
-          isOpen={isFormOpen}
-          onOpenChange={handleFormOpenChange}
-          initialData={selectedDevice}
-          isInitialSetup={isInitialSetup}
-        />
       </div>
     </>
   );

@@ -31,7 +31,6 @@ import { Button } from '@/components/ui/button';
 import type { Device } from '@/lib/types';
 import { useI18n } from '@/lib/i18n';
 import { useFirestore, updateDocumentNonBlocking } from '@/firebase';
-import { useAppContext } from '@/context/app-context';
 import { doc } from 'firebase/firestore';
 import { useEffect } from 'react';
 
@@ -51,7 +50,6 @@ interface CropInfoFormProps {
   isOpen: boolean;
   onOpenChange: (open: boolean) => void;
   initialData: Device | null;
-  isInitialSetup: boolean;
 }
 
 const cropTypeOptions = ['Corn', 'Wheat', 'Soybeans', 'Rice', 'Potatoes', 'Cotton', 'Sugarcane', 'Barley', 'Grapes', 'Apples', 'Tomatoes', 'Lettuce'];
@@ -65,11 +63,9 @@ export function CropInfoForm({
   isOpen,
   onOpenChange,
   initialData,
-  isInitialSetup,
 }: CropInfoFormProps) {
   const { t } = useI18n();
   const firestore = useFirestore();
-  const { selectedDeviceId } = useAppContext();
 
   const getDefaultValues = () => {
     if (initialData) {
@@ -101,11 +97,13 @@ export function CropInfoForm({
   });
   
   useEffect(() => {
-    form.reset(getDefaultValues());
+    if (initialData) {
+      form.reset(getDefaultValues());
+    }
   }, [initialData, form]);
 
   function onSubmit(values: FormSchemaType) {
-    if (!selectedDeviceId) return;
+    if (!initialData?.id) return;
     
     const cropInfoData = {
       cropType: values.cropType,
@@ -116,7 +114,7 @@ export function CropInfoForm({
       waterSource: values.waterSource,
     };
     
-    const docRef = doc(firestore, 'devices', selectedDeviceId);
+    const docRef = doc(firestore, 'devices', initialData.id);
     updateDocumentNonBlocking(docRef, cropInfoData);
 
     onOpenChange(false);
@@ -128,9 +126,9 @@ export function CropInfoForm({
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
             <DialogHeader>
-              <DialogTitle>{isInitialSetup ? t('ai_tasks.initial_setup_title') : t('ai_tasks.edit_info')}</DialogTitle>
+              <DialogTitle>{t('ai_tasks.edit_info')}</DialogTitle>
               <DialogDescription>
-                {isInitialSetup ? t('ai_tasks.initial_setup_desc') : t('ai_tasks.edit_desc')}
+                {t('ai_tasks.edit_desc')}
               </DialogDescription>
             </DialogHeader>
 

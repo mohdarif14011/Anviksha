@@ -4,12 +4,14 @@ import { useRouter } from 'next/navigation';
 import { ArrowLeft } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useI18n } from '@/lib/i18n';
+import type { ReactNode } from 'react';
 
 interface PageHeaderProps {
   title: string;
+  actions?: ReactNode;
 }
 
-export function PageHeader({ title }: PageHeaderProps) {
+export function PageHeader({ title, actions }: PageHeaderProps) {
   const router = useRouter();
   const { t } = useI18n();
 
@@ -25,7 +27,9 @@ export function PageHeader({ title }: PageHeaderProps) {
         <span className="sr-only">{t('common.back')}</span>
       </Button>
       <h1 className="flex-1 text-center text-lg font-medium truncate">{title}</h1>
-      <div className="h-8 w-8" />
+      <div className="flex items-center justify-end h-8 w-auto min-w-[2rem]">
+        {actions}
+      </div>
     </header>
   );
 }
