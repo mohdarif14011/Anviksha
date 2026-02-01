@@ -19,9 +19,9 @@ import { useToast } from '@/hooks/use-toast';
 import { Alert, AlertTitle, AlertDescription } from '@/components/ui/alert';
 import { ArrowLeft } from 'lucide-react';
 import { useI18n } from '@/lib/i18n';
-import { useAppContext } from '@/context/app-context';
 import { useFirestore, addDocumentNonBlocking, useUser } from '@/firebase';
 import { collection } from 'firebase/firestore';
+import type { Device } from '@/lib/types';
 
 
 interface AddDeviceSheetProps {
@@ -35,16 +35,11 @@ const addDeviceFormSchema = z.object({
   deviceName: z.string().min(1, 'Device name is required.'),
 });
 
-const addFarmFormSchema = z.object({
-    farmName: z.string().min(1, 'Farm name is required.'),
-});
-
 export function AddDeviceSheet({ isOpen, onOpenChange, onDeviceAdd }: AddDeviceSheetProps) {
   const { t } = useI18n();
   const { toast } = useToast();
   const { user } = useUser();
   const firestore = useFirestore();
-  const { selectedFarm } = useAppContext();
 
   const [step, setStep] = useState(1);
   const [hasCameraPermission, setHasCameraPermission] = useState<boolean | null>(null);
@@ -57,14 +52,6 @@ export function AddDeviceSheet({ isOpen, onOpenChange, onDeviceAdd }: AddDeviceS
       deviceName: '',
     },
   });
-
-  const farmForm = useForm<z.infer<typeof addFarmFormSchema>>({
-    resolver: zodResolver(addFarmFormSchema),
-    defaultValues: {
-      farmName: '',
-    },
-  });
-
 
   useEffect(() => {
     let stream: MediaStream | null = null;
@@ -103,43 +90,12 @@ export function AddDeviceSheet({ isOpen, onOpenChange, onDeviceAdd }: AddDeviceS
     if (!isOpen) {
       setStep(1);
       deviceForm.reset();
-      farmForm.reset();
       setHasCameraPermission(null);
     }
-  }, [isOpen, deviceForm, farmForm]);
+  }, [isOpen, deviceForm]);
   
   const handleNextStep = () => {
-      if (selectedFarm) {
-          setStep(3); // Skip to device details
-      } else {
-          setStep(2); // Go to add farm
-      }
-  }
-
-  function onAddFarmSubmit(values: z.infer<typeof addFarmFormSchema>) {
-    if (!user) return;
-    const newFarm = {
-        name: values.farmName,
-        location: 'Not set',
-        userId: user.uid,
-        sensorData: {
-            temperature: 0,
-            soilMoisture: 0,
-            phLevel: 0,
-            npk: '0-0-0',
-            nitrogen_actual: 0,
-            phosphorus_actual: 0,
-            potassium_actual: 0,
-            electricalConductivity: 0,
-            soilTemperature: 0,
-        }
-    }
-    addDocumentNonBlocking(collection(firestore, 'farms'), newFarm);
-    toast({
-        title: "Farm Added",
-        description: `Successfully added ${values.farmName}. Now add your device.`,
-    });
-    setStep(3);
+      setStep(2);
   }
 
   function onAddDeviceSubmit(values: z.infer<typeof addDeviceFormSchema>) {
@@ -161,13 +117,11 @@ export function AddDeviceSheet({ isOpen, onOpenChange, onDeviceAdd }: AddDeviceS
         <SheetHeader>
           <SheetTitle>
             {step === 1 && t('devices.step1_title')}
-            {step === 2 && "Step 2: Name Your Farm"}
-            {step === 3 && t('devices.step2_title')}
+            {step === 2 && t('devices.step2_title')}
           </SheetTitle>
           <SheetDescription>
             {step === 1 && t('devices.step1_desc')}
-            {step === 2 && "First, let's give your farm a name. You can change this later."}
-            {step === 3 && t('devices.step2_desc')}
+            {step === 2 && t('devices.step2_desc')}
           </SheetDescription>
         </SheetHeader>
 
@@ -198,25 +152,6 @@ export function AddDeviceSheet({ isOpen, onOpenChange, onDeviceAdd }: AddDeviceS
             </div>
           )}
           {step === 2 && (
-             <Form {...farmForm}>
-              <form onSubmit={farmForm.handleSubmit(onAddFarmSubmit)} className="space-y-4" id="farm-details-form">
-                <FormField
-                  control={farmForm.control}
-                  name="farmName"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Farm Name</FormLabel>
-                      <FormControl>
-                        <Input placeholder="e.g., Verdant Valley" {...field} />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-              </form>
-            </Form>
-          )}
-          {step === 3 && (
              <Form {...deviceForm}>
               <form onSubmit={deviceForm.handleSubmit(onAddDeviceSubmit)} className="space-y-4" id="device-details-form">
                 <FormField
@@ -257,11 +192,6 @@ export function AddDeviceSheet({ isOpen, onOpenChange, onDeviceAdd }: AddDeviceS
             </Button>
           )}
           {step === 2 && (
-             <Button className="w-full" type="submit" form="farm-details-form">
-                Save and Continue
-              </Button>
-          )}
-          {step === 3 && (
             <div className="w-full flex gap-2">
               <Button variant="outline" onClick={() => setStep(1)}>
                 <ArrowLeft className="mr-2 h-4 w-4" />

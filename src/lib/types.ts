@@ -10,29 +10,21 @@ export type SensorData = {
   soilTemperature: number;
 };
 
-export type Farm = {
+export type Device = {
   id: string;
   name: string;
   location: string;
-  sensorData: SensorData;
   userId: string;
+  sensorData: SensorData;
+  type: 'Sensor' | 'Camera';
+  status: 'Online' | 'Offline';
+  imageUrl?: string;
 };
 
 export type CropRequirements = {
   nitrogen_target: number; // in kg/ha
   phosphorus_target: number; // in kg/ha
   potassium_target: number; // in kg/ha
-};
-
-export type Device = {
-  id: string;
-  name: string;
-  type: 'Sensor' | 'Camera';
-  status: 'Online' | 'Offline';
-  location: string;
-  farmId: string;
-  userId: string;
-  imageUrl?: string;
 };
 
 export type CropInfo = {
@@ -42,6 +34,6 @@ export type CropInfo = {
   soilType: string;
   irrigationMethod: string;
   waterSource: string;
-  farmId: string;
+  deviceId: string;
   userId: string;
 };

@@ -33,6 +33,7 @@ import { useI18n } from '@/lib/i18n';
 import { useFirestore, setDocumentNonBlocking, useUser } from '@/firebase';
 import { useAppContext } from '@/context/app-context';
 import { doc } from 'firebase/firestore';
+import { useEffect } from 'react';
 
 const formSchema = z.object({
   cropType: z.string().min(1, 'Crop type is required.'),
@@ -49,7 +50,7 @@ type FormSchemaType = z.infer<typeof formSchema>;
 interface CropInfoFormProps {
   isOpen: boolean;
   onOpenChange: (open: boolean) => void;
-  onSave: (data: Omit<CropInfo, 'farmId' | 'userId'>) => void;
+  onSave: (data: Omit<CropInfo, 'deviceId' | 'userId'>) => void;
   initialData: CropInfo | null;
   isInitialSetup: boolean;
 }
@@ -71,7 +72,7 @@ export function CropInfoForm({
   const { t } = useI18n();
   const firestore = useFirestore();
   const { user } = useUser();
-  const { selectedFarm } = useAppContext();
+  const { selectedDevice } = useAppContext();
 
   const getDefaultValues = () => {
     if (initialData) {
@@ -103,9 +104,9 @@ export function CropInfoForm({
   }, [initialData, form]);
 
   function onSubmit(values: FormSchemaType) {
-    if (!user || !selectedFarm) return;
+    if (!user || !selectedDevice) return;
     
-    const cropInfo: Omit<CropInfo, 'id' | 'farmId' | 'userId'> = {
+    const cropInfo: Omit<CropInfo, 'id' | 'deviceId' | 'userId'> = {
       cropType: values.cropType,
       cropStage: values.cropStage,
       fieldSize: `${values.fieldSizeValue} ${values.fieldSizeUnit}`,
@@ -114,8 +115,8 @@ export function CropInfoForm({
       waterSource: values.waterSource,
     };
     
-    const docRef = doc(firestore, 'cropInfo', `${user.uid}_${selectedFarm.id}`);
-    setDocumentNonBlocking(docRef, { ...cropInfo, farmId: selectedFarm.id, userId: user.uid }, { merge: true });
+    const docRef = doc(firestore, 'cropInfo', `${user.uid}_${selectedDevice.id}`);
+    setDocumentNonBlocking(docRef, { ...cropInfo, deviceId: selectedDevice.id, userId: user.uid }, { merge: true });
 
     onSave(cropInfo);
   }

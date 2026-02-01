@@ -16,7 +16,6 @@ import {
   useUser,
   useMemoFirebase,
 } from '@/firebase';
-import { useAppContext } from '@/context/app-context';
 import { collection, query, where } from 'firebase/firestore';
 import { Skeleton } from '@/components/ui/skeleton';
 
@@ -24,30 +23,38 @@ export default function DevicesPage() {
   const { t } = useI18n();
   const { user } = useUser();
   const firestore = useFirestore();
-  const { selectedFarmId } = useAppContext();
   const [isSheetOpen, setIsSheetOpen] = useState(false);
 
   const devicesQuery = useMemoFirebase(() => {
-    if (!user?.uid || !selectedFarmId) return null;
+    if (!user?.uid) return null;
     return query(
       collection(firestore, 'devices'),
-      where('userId', '==', user.uid),
-      where('farmId', '==', selectedFarmId)
+      where('userId', '==', user.uid)
     );
-  }, [firestore, user?.uid, selectedFarmId]);
+  }, [firestore, user?.uid]);
 
   const { data: devices, isLoading } = useCollection<Device>(devicesQuery);
 
   const handleAddDevice = (deviceDetails: { deviceName: string; location: string }) => {
-    if (!user || !selectedFarmId) return;
+    if (!user) return;
 
     const newDevice: Omit<Device, 'id'> = {
       name: deviceDetails.deviceName,
       location: deviceDetails.location,
-      type: 'Sensor', // Defaulting to sensor for now
+      type: 'Sensor',
       status: 'Online',
-      farmId: selectedFarmId,
       userId: user.uid,
+      sensorData: {
+        temperature: 21,
+        soilMoisture: 55,
+        phLevel: 6.7,
+        npk: '10-5-5',
+        nitrogen_actual: 10,
+        phosphorus_actual: 5,
+        potassium_actual: 5,
+        electricalConductivity: 1.1,
+        soilTemperature: 23,
+      },
     };
     addDocumentNonBlocking(collection(firestore, 'devices'), newDevice);
   };

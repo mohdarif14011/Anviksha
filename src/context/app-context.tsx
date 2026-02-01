@@ -10,7 +10,7 @@ import {
   useMemo,
 } from 'react';
 import { getWeather, type GetWeatherOutput } from '@/ai/flows/get-weather-flow';
-import type { Farm, SensorData } from '@/lib/types';
+import type { Device, SensorData } from '@/lib/types';
 import {
   useFirestore,
   useCollection,
@@ -27,11 +27,11 @@ interface AppContextType {
   isLoading: boolean;
   error: string | null;
   refetch: () => void;
-  farms: Farm[];
-  selectedFarm: Farm | null;
-  selectedFarmId: string | null;
-  setSelectedFarmId: (id: string | null) => void;
-  updateFarmLocation: (farmId: string, location: string) => void;
+  devices: Device[];
+  selectedDevice: Device | null;
+  selectedDeviceId: string | null;
+  setSelectedDeviceId: (id: string | null) => void;
+  updateDeviceLocation: (deviceId: string, location: string) => void;
 }
 
 const AppContext = createContext<AppContextType | undefined>(undefined);
@@ -43,7 +43,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [weather, setWeather] = useState<GetWeatherOutput | null>(null);
   const [isWeatherLoading, setWeatherLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [selectedFarmId, setSelectedFarmId] = useState<string | null>(null);
+  const [selectedDeviceId, setSelectedDeviceId] = useState<string | null>(null);
 
   // Effect for anonymous sign-in
   useEffect(() => {
@@ -52,50 +52,41 @@ export function AppProvider({ children }: { children: ReactNode }) {
     }
   }, [user, isUserLoading, auth]);
 
-  // Memoized Firestore query for farms
-  const farmsQuery = useMemoFirebase(() => {
+  // Memoized Firestore query for devices
+  const devicesQuery = useMemoFirebase(() => {
     if (!user?.uid) return null;
-    return query(collection(firestore, 'farms'), where('userId', '==', user.uid));
+    return query(collection(firestore, 'devices'), where('userId', '==', user.uid));
   }, [firestore, user?.uid]);
 
-  // Fetch farms data
-  const { data: farms, isLoading: isFarmsLoading } = useCollection<Farm>(farmsQuery);
+  // Fetch devices data
+  const { data: devices, isLoading: isDevicesLoading } = useCollection<Device>(devicesQuery);
 
-  // This is the crucial part that was causing the infinite loop.
-  // It now only runs when the loading state changes or the list of farms is updated from Firestore.
   useEffect(() => {
-    // Wait until farms are loaded
-    if (isFarmsLoading) {
+    if (isDevicesLoading) {
       return;
     }
     
-    const farmList = farms || [];
+    const deviceList = devices || [];
 
-    // Check if the currently selected farm is still in the list
-    const currentSelectionIsValid = farmList.some(f => f.id === selectedFarmId);
+    const currentSelectionIsValid = deviceList.some(d => d.id === selectedDeviceId);
 
-    // If there is no selection or the selection is no longer valid...
     if (!currentSelectionIsValid) {
-      if (farmList.length > 0) {
-        // ...and we have farms, select the first one.
-        setSelectedFarmId(farmList[0].id);
-      } else if (selectedFarmId !== null) {
-        // ...and we have NO farms, clear the selection.
-        setSelectedFarmId(null);
+      if (deviceList.length > 0) {
+        setSelectedDeviceId(deviceList[0].id);
+      } else if (selectedDeviceId !== null) {
+        setSelectedDeviceId(null);
       }
     }
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isFarmsLoading, JSON.stringify(farms), selectedFarmId]);
+  }, [isDevicesLoading, JSON.stringify(devices), selectedDeviceId]);
 
-  // Derive the selected farm object
-  const selectedFarm = useMemo(() => {
-    if (!selectedFarmId || !farms) {
+  const selectedDevice = useMemo(() => {
+    if (!selectedDeviceId || !devices) {
       return null;
     }
-    return farms.find(farm => farm.id === selectedFarmId) || null;
-  }, [farms, selectedFarmId]);
+    return devices.find(device => device.id === selectedDeviceId) || null;
+  }, [devices, selectedDeviceId]);
 
-  // Fetch weather data for the selected farm
   const fetchAppData = useCallback(async (location: string) => {
     setWeatherLoading(true);
     setError(null);
@@ -111,39 +102,39 @@ export function AppProvider({ children }: { children: ReactNode }) {
   }, []);
 
   useEffect(() => {
-    if (selectedFarm?.location) {
-      fetchAppData(selectedFarm.location);
+    if (selectedDevice?.location) {
+      fetchAppData(selectedDevice.location);
     } else {
         setWeather(null);
         setWeatherLoading(false);
     }
-  }, [selectedFarm?.location, fetchAppData]);
+  }, [selectedDevice?.location, fetchAppData]);
 
   const handleRefetch = useCallback(() => {
-    if (selectedFarm) {
-      fetchAppData(selectedFarm.location);
+    if (selectedDevice) {
+      fetchAppData(selectedDevice.location);
     }
-  }, [fetchAppData, selectedFarm]);
+  }, [fetchAppData, selectedDevice]);
 
-  const updateFarmLocation = (farmId: string, location: string) => {
+  const updateDeviceLocation = (deviceId: string, location: string) => {
     // This will be handled by Firestore listeners now
   };
 
-  const isLoading = isUserLoading || isFarmsLoading || (!!selectedFarmId && isWeatherLoading);
+  const isLoading = isUserLoading || isDevicesLoading || (!!selectedDeviceId && isWeatherLoading);
   
-  const farmList = farms || [];
+  const deviceList = devices || [];
 
   const value = {
     weather,
-    sensorData: selectedFarm?.sensorData || null,
+    sensorData: selectedDevice?.sensorData || null,
     isLoading,
     error,
     refetch: handleRefetch,
-    farms: farmList,
-    selectedFarm,
-    selectedFarmId,
-    setSelectedFarmId,
-    updateFarmLocation,
+    devices: deviceList,
+    selectedDevice,
+    selectedDeviceId,
+    setSelectedDeviceId,
+    updateDeviceLocation,
   };
 
   return <AppContext.Provider value={value}>{children}</AppContext.Provider>;

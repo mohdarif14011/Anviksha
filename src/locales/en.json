@@ -10,12 +10,12 @@
     "save": "Save"
   },
   "dashboard": {
-    "farm_selector_placeholder": "Select a farm",
+    "device_selector_placeholder": "Select a device",
     "temperature": "Temperature",
     "soil_moisture": "Soil Moisture",
     "soil_ph": "Soil pH",
     "npk": "NPK",
-    "edit_location_title": "Edit Farm Location",
+    "edit_location_title": "Edit Device Location",
     "edit_location_desc": "Update the location to get accurate weather forecasts.",
     "location_label": "Location",
     "location_placeholder": "e.g., Oakland, CA"
@@ -80,11 +80,11 @@
     "camera_access_required_desc": "Please allow camera access in your browser to scan the QR code.",
     "simulate_scan_button": "Simulate Scan & Continue",
     "step2_title": "Step 2: Add Device Details",
-    "step2_desc": "Provide a name and location for your new device within the farm.",
+    "step2_desc": "Provide a name and location for your new device.",
     "device_location_label": "Device Location",
-    "device_location_placeholder": "e.g., Zone A, Back field",
+    "device_location_placeholder": "e.g., Weilburg, Germany",
     "device_name_label": "Device Name",
-    "device_name_placeholder": "e.g., Soil Sensor 1",
+    "device_name_placeholder": "e.g., Verdant Valley Sensor",
     "device_added_title": "Device Added"
   },
   "settings": {
