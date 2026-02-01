@@ -1,0 +1,142 @@
+/**
+ * Core Philosophy: This ruleset enforces a multi-tenant security model centered around "Farms".
+ * Access to a farm and all of its nested data (like sensors, AI tasks, etc.) is
+ * controlled by a membership list on the farm document itself. This ensures that users
+ * can only see or modify data for farms they are explicitly members of.
+ *
+ * Data Structure: Data is organized hierarchically under a top-level `/farms` collection.
+ * Each `/farms/{farmId}` document is the root of a private data tree containing subcollections
+ * like `sensors` and `aiTasks`.
+ *
+ * Key Security Decisions:
+ * - CRITICAL: The `Farm` entity schema provided did not include an ownership or membership
+ *   field. These rules are written with the assumption that each `Farm` document contains a
+ *   `members` map (e.g., `{ members: { 'user_uid_1': 'owner', 'user_uid_2': 'viewer' } }`).
+ *   This is essential for security. The client application MUST add this field upon
+ *   farm creation.
+ * - Farm Listing Disabled: Global listing of all farms (`list` on `/farms`) is disabled
+ *   to protect user privacy. Clients must query for farms they are a member of.
+ * - Role-Based Access: A simple role system ('owner') is defined for managing farm documents
+ *   and their membership. All members can read/write sub-collection data.
+ * - Default Secure: By default, no data is public. All access requires authentication
+ *   and membership in a specific farm.
+ *
+ * Denormalization for Authorization: Instead of checking a separate `memberships` collection,
+ * we require a `members` map directly on each `/farms/{farmId}` document. This allows for
+ * simple, fast, and inexpensive security checks on the farm and all of its subcollections
+ * by using a single `get()` call.
+ *
+ * Structural Segregation: Not applicable in this model, as all farm data is treated as private
+ * to its members. There is no mix of public and private data within the collections.
+ */
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ------------------------------------------------------------------------
+    // Helper Functions
+    // ------------------------------------------------------------------------
+
+    /**
+     * Returns true if the user is authenticated.
+     */
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    /**
+     * Returns true if the user is a member of the specified farm.
+     * Assumes the farm document has a `members` map where keys are user UIDs.
+     * This function performs a read, so it should be used carefully.
+     */
+    function isFarmMember(farmId) {
+      return isSignedIn() && get(/databases/$(database)/documents/farms/$(farmId)).data.members[request.auth.uid] != null;
+    }
+
+    /**
+     * Returns true if the user is an owner of the specified farm.
+     * Assumes the farm document has a `members` map with a role of 'owner'.
+     * This function performs a read, so it should be used carefully.
+     */
+    function isFarmOwner(farmId) {
+      return isSignedIn() && get(/databases/$(database)/documents/farms/$(farmId)).data.members[request.auth.uid] == 'owner';
+    }
+
+    /**
+     * Validates that the creating user is establishing themselves as the owner.
+     * CRITICAL: Assumes the incoming Farm document has a `members` map.
+     */
+    function isCreatingInitialOwner() {
+      return request.resource.data.members[request.auth.uid] == 'owner';
+    }
+
+    // ------------------------------------------------------------------------
+    // Collection Rules
+    // ------------------------------------------------------------------------
+
+    /**
+     * @description Controls access to Farm documents. A farm is the root of all related data.
+     * @path /farms/{farmId}
+     * @allow (get) A user who is a member of the farm: `auth.uid = 'user_abc'` can read a farm where `members: {'user_abc': 'owner'}`.
+     * @allow (create) An authenticated user creating a new farm and setting themselves as the owner.
+     * @deny (list) Any user attempting to list all farms in the database. This is disallowed for privacy.
+     * @deny (update) A user who is a member but not an 'owner' attempting to change farm details.
+     * @principle Enforces a "Closed Collaborators" model where access is dictated by a `members` map on the resource itself.
+     */
+    match /farms/{farmId} {
+      allow get: if isFarmMember(farmId);
+      allow list: if false;
+      allow create: if isSignedIn() && isCreatingInitialOwner();
+      allow update: if isFarmOwner(farmId);
+      allow delete: if isFarmOwner(farmId);
+    }
+
+    /**
+     * @description Manages AI Tasks, which are children of a specific Farm.
+     * @path /farms/{farmId}/aiTasks/{aiTaskId}
+     * @allow (create) Any member of the parent farm can create a new AI task.
+     * @allow (list) Any member of the parent farm can list all AI tasks for that farm.
+     * @deny (create) A user who is not a member of the parent farm tries to create a task.
+     * @deny (update) A user tries to change the `farmId` of an existing task, breaking the relationship.
+     * @principle Inherits authorization from the parent document. Access is granted if the user is a member of the parent farm.
+     */
+    match /farms/{farmId}/aiTasks/{aiTaskId} {
+      allow get, list: if isFarmMember(farmId);
+      allow create: if isFarmMember(farmId) && request.resource.data.farmId == farmId;
+      allow update: if isFarmMember(farmId) && request.resource.data.farmId == resource.data.farmId;
+      allow delete: if isFarmMember(farmId);
+    }
+
+    /**
+     * @description Manages Sensors, which are children of a specific Farm.
+     * @path /farms/{farmId}/sensors/{sensorId}
+     * @allow (create) Any member of the parent farm can create a new sensor document.
+     * @allow (list) Any member of the parent farm can list all sensors for that farm.
+     * @deny (create) A user who is not a member of the parent farm tries to add a sensor.
+     * @deny (update) A user tries to re-assign a sensor to a different farm by changing its `farmId`.
+     * @principle Inherits authorization from the parent document. Access is granted if the user is a member of the parent farm.
+     */
+    match /farms/{farmId}/sensors/{sensorId} {
+      allow get, list: if isFarmMember(farmId);
+      allow create: if isFarmMember(farmId) && request.resource.data.farmId == farmId;
+      allow update: if isFarmMember(farmId) && request.resource.data.farmId == resource.data.farmId;
+      allow delete: if isFarmMember(farmId);
+    }
+
+    /**
+     * @description Manages individual sensor data readings, which are children of a Sensor.
+     * @path /farms/{farmId}/sensors/{sensorId}/sensorData/{sensorDataId}
+     * @allow (create) Any member of the grandparent farm can log new sensor data.
+     * @allow (list) Any member of the grandparent farm can list sensor data for a specific sensor.
+     * @deny (create) A user who is not a member of farm `farm123` tries to add data to a sensor within it.
+     * @deny (update) A user tries to change the `sensorId` of a data point, breaking relational integrity.
+     * @principle Inherits authorization from the grandparent document (`Farm`). Access requires membership in the root farm.
+     */
+    match /farms/{farmId}/sensors/{sensorId}/sensorData/{sensorDataId} {
+      allow get, list: if isFarmMember(farmId);
+      allow create: if isFarmMember(farmId) && request.resource.data.sensorId == sensorId;
+      allow update: if isFarmMember(farmId) && request.resource.data.sensorId == resource.data.sensorId;
+      allow delete: if isFarmMember(farmId);
+    }
+  }
+}

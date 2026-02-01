@@ -1,0 +1,233 @@
+{
+  "entities": {
+    "Farm": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Farm",
+      "type": "object",
+      "description": "Represents a farm and its associated data.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Farm entity."
+        },
+        "name": {
+          "type": "string",
+          "description": "Name of the farm."
+        },
+        "location": {
+          "type": "string",
+          "description": "Geographic location of the farm."
+        },
+        "dateCreated": {
+          "type": "string",
+          "description": "The date and time the farm was created.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "name"
+      ]
+    },
+    "Sensor": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Sensor",
+      "type": "object",
+      "description": "Represents a sensor and its data.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Sensor entity."
+        },
+        "farmId": {
+          "type": "string",
+          "description": "Reference to Farm. (Relationship: Farm 1:N Sensor)"
+        },
+        "type": {
+          "type": "string",
+          "description": "Type of sensor (e.g., temperature, humidity)."
+        },
+        "location": {
+          "type": "string",
+          "description": "Location of the sensor within the farm."
+        }
+      },
+      "required": [
+        "id",
+        "farmId",
+        "type"
+      ]
+    },
+    "SensorData": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "SensorData",
+      "type": "object",
+      "description": "Represents sensor data readings.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the SensorData entity."
+        },
+        "sensorId": {
+          "type": "string",
+          "description": "Reference to Sensor. (Relationship: Sensor 1:N SensorData)"
+        },
+        "timestamp": {
+          "type": "string",
+          "description": "Timestamp of the sensor reading.",
+          "format": "date-time"
+        },
+        "temperature": {
+          "type": "number",
+          "description": "Temperature reading."
+        },
+        "humidity": {
+          "type": "number",
+          "description": "Humidity reading."
+        },
+        "soilMoisture": {
+          "type": "number",
+          "description": "Soil moisture level."
+        },
+        "pHLevel": {
+          "type": "number",
+          "description": "pH level reading."
+        },
+        "wind": {
+          "type": "number",
+          "description": "Wind speed reading."
+        }
+      },
+      "required": [
+        "id",
+        "sensorId",
+        "timestamp"
+      ]
+    },
+    "AiTask": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "AiTask",
+      "type": "object",
+      "description": "Represents an AI task associated with a farm.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the AiTask entity."
+        },
+        "farmId": {
+          "type": "string",
+          "description": "Reference to Farm. (Relationship: Farm 1:N AiTask)"
+        },
+        "description": {
+          "type": "string",
+          "description": "Description of the AI task."
+        },
+        "status": {
+          "type": "string",
+          "description": "Status of the AI task (e.g., pending, running, completed)."
+        },
+        "results": {
+          "type": "string",
+          "description": "Results of the AI task (e.g., analysis, recommendations)."
+        }
+      },
+      "required": [
+        "id",
+        "farmId",
+        "description",
+        "status"
+      ]
+    }
+  },
+  "auth": {
+    "providers": [
+      "password",
+      "anonymous"
+    ]
+  },
+  "firestore": {
+    "structure": [
+      {
+        "path": "/farms/{farmId}",
+        "definition": {
+          "entityName": "Farm",
+          "schema": {
+            "$ref": "#/backend/entities/Farm"
+          },
+          "description": "Stores farm details. Top-level collection for farm-specific data. Farm `id` is used as document `id`.",
+          "params": [
+            {
+              "name": "farmId",
+              "description": "Unique identifier for the farm."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/farms/{farmId}/sensors/{sensorId}",
+        "definition": {
+          "entityName": "Sensor",
+          "schema": {
+            "$ref": "#/backend/entities/Sensor"
+          },
+          "description": "Stores sensor information related to a specific farm. Includes denormalized `farmId` for authorization independence.",
+          "params": [
+            {
+              "name": "farmId",
+              "description": "Unique identifier for the farm."
+            },
+            {
+              "name": "sensorId",
+              "description": "Unique identifier for the sensor."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/farms/{farmId}/sensors/{sensorId}/sensorData/{sensorDataId}",
+        "definition": {
+          "entityName": "SensorData",
+          "schema": {
+            "$ref": "#/backend/entities/SensorData"
+          },
+          "description": "Stores sensor data readings for a specific sensor within a farm. Includes denormalized `farmId` and `sensorId` for authorization independence.",
+          "params": [
+            {
+              "name": "farmId",
+              "description": "Unique identifier for the farm."
+            },
+            {
+              "name": "sensorId",
+              "description": "Unique identifier for the sensor."
+            },
+            {
+              "name": "sensorDataId",
+              "description": "Unique identifier for the sensor data reading."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/farms/{farmId}/aiTasks/{aiTaskId}",
+        "definition": {
+          "entityName": "AiTask",
+          "schema": {
+            "$ref": "#/backend/entities/AiTask"
+          },
+          "description": "Stores AI tasks related to a specific farm. Includes denormalized `farmId` for authorization independence.",
+          "params": [
+            {
+              "name": "farmId",
+              "description": "Unique identifier for the farm."
+            },
+            {
+              "name": "aiTaskId",
+              "description": "Unique identifier for the AI task."
+            }
+          ]
+        }
+      }
+    ],
+    "reasoning": "The Firestore data structure is designed to support the Verdant Vista application, focusing on sensor data retrieval, AI-driven plant health analysis, and device management within farms. The structure prioritizes authorization independence and efficient data access.  Each farm has its own AI tasks.\n\n**Authorization Independence & QAPs:**\n\n*   Farms are top-level documents. This eliminates any hierarchical authorization dependencies at the highest level of organization.\n*   AI tasks are stored within each farm document, enabling simple security rules based on the farm ID.\n*   Path-based ownership is used to associate data with farms and sensors, ensuring secure `list` operations.\n*   Since anonymous authentication is available, security rules must restrict access to data based on farm ownership.\n\n**Structure Rationale:**\n\n*   `/farms/{farmId}`: Stores farm details. Each farm serves as the top-level entity for its related data.  No parent authorization context is needed, since farms are top-level.\n*   `/farms/{farmId}/sensors/{sensorId}`: Stores sensor information associated with a specific farm. The `farmId` is denormalized within the sensor document, ensuring authorization independence.\n*   `/farms/{farmId}/sensors/{sensorId}/sensorData/{sensorDataId}`: Stores sensor data readings. Again, `farmId` and `sensorId` are denormalized to maintain authorization independence.\n*   `/farms/{farmId}/aiTasks/{aiTaskId}`: Stores AI tasks related to a farm.  `farmId` is denormalized to each task to avoid `get()` calls in security rules.\n\nThis structure enables efficient queries and atomic operations while maintaining robust security rules, aligning with the core design principles."
+  }
+}
