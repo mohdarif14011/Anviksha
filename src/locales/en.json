@@ -94,7 +94,8 @@
     "device_name_label": "Device Name",
     "device_name_placeholder": "e.g., Verdant Valley Sensor",
     "device_added_title": "Device Added",
-    "maps_api_key_missing": "To select location via map, add NEXT_PUBLIC_GOOGLE_MAPS_API_KEY to your .env file."
+    "maps_api_key_missing": "To select location via map, add NEXT_PUBLIC_GOOGLE_MAPS_API_KEY to your .env file.",
+    "maps_api_key_error": "Could not load map. Please check your Google Maps API key and ensure billing is enabled."
   },
   "settings": {
     "title": "Settings",

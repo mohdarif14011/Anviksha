@@ -72,7 +72,7 @@ const LocationMapPicker = ({
   const [mapCenter, setMapCenter] = useState({ lat: 51.0834196, lng: 10.4234469 });
   const [markerPosition, setMarkerPosition] = useState<{ lat: number; lng: number } | null>(null);
 
-  const { isLoaded } = useJsApiLoader({
+  const { isLoaded, loadError } = useJsApiLoader({
     id: 'google-map-script',
     googleMapsApiKey: process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY!,
   });
@@ -99,6 +99,28 @@ const LocationMapPicker = ({
       });
     }
   };
+
+  if (loadError) {
+    return (
+       <FormField
+        control={form.control}
+        name="location"
+        render={({ field }) => (
+          <FormItem>
+            <FormLabel>{t('devices.device_location_label')}</FormLabel>
+            <FormControl>
+                <Input placeholder={t('devices.device_location_placeholder')} {...field} />
+            </FormControl>
+             <FormDescription className="text-destructive">
+              {t('devices.maps_api_key_error')}
+            </FormDescription>
+            <FormMessage />
+          </FormItem>
+        )}
+      />
+    )
+  }
+
 
   return (
      <FormField
