@@ -147,7 +147,7 @@ export function AddDeviceSheet({ isOpen, onOpenChange, onDeviceAdd }: AddDeviceS
   const [hasCameraPermission, setHasCameraPermission] = useState<boolean | null>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
 
-  const hasGoogleMapsKey = !!process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY;
+  const hasGoogleMapsKey = process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY ? process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY.trim() !== '' : false;
 
   const form = useForm<FormSchemaType>({
     resolver: zodResolver(formSchema),
