@@ -1,172 +1,38 @@
-/**
- * Core Philosophy: This ruleset enforces a strict user-ownership model where all
- * data is sandboxed within a user-specific data tree. A user can only access
- * data that exists under their own unique user ID (`/users/{userId}`). This
- * approach ensures strong data privacy and simplifies security logic by relying
- * on the document path for authorization.
- *
- * Data Structure: All application data is organized hierarchically under the
- * `/users` collection. Each user gets a document path like `/users/{userId}`,
- * which serves as the root for all of their private subcollections, including
- * `plants`, `devices`, and nested `sensorData`. This structure is highly
- * scalable and performant for user-scoped queries.
- *
- * Key Security Decisions:
- * - User Isolation: All rules are based on matching the authenticated user's ID
- *   with the `{userId}` wildcard in the path. This strictly prevents any user
- *   from accessing another user's data.
- * - No User Enumeration: Listing documents in the top-level `/users` collection
- *   is explicitly forbidden to protect user privacy and prevent scraping.
- * - Ownership-Based Writes: All write operations (create, update, delete) are
- *   restricted to the document's owner, ensuring that only the user who created
- *   the data can modify or delete it.
- * - Flexible Data Schema: In line with the prototyping philosophy, these rules
- *   do not enforce a strict data schema (e.g., checking data types of all
- *   fields). Validation is limited to fields critical for authorization and
- *   maintaining relational integrity between a document's path and its content.
- *
- * Denormalization for Authorization: The entire security model leverages a
- * path-based denormalization strategy. By including the `userId` directly in
- * the document path, we avoid the need for slow and costly `get()` calls to
- * other documents to verify ownership. All authorization decisions are made
- * instantly based on the path of the requested document.
- *
- * Structural Segregation: The data model naturally segregates each user's
- * private data into their own document tree. This design is inherently secure
- * and performant for list operations, as queries for a user's plants or devices
- * are automatically scoped to a single, secure collection path.
- */
 rules_version = '2';
+
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    // ------------------------------------------------------------------------
-    // Helper Functions
-    // ------------------------------------------------------------------------
-
-    /**
-     * Checks if the user is authenticated.
-     */
     function isSignedIn() {
       return request.auth != null;
     }
 
-    /**
-     * Checks if the authenticated user's ID matches the userId from the path.
-     * This is the foundation of the user-ownership model.
-     */
     function isOwner(userId) {
       return isSignedIn() && request.auth.uid == userId;
     }
 
-    /**
-     * Checks for ownership on an existing document. Used for update/delete.
-     * Ensures operations are not attempted on non-existent documents.
-     */
-    function isExistingOwner(userId) {
-      return isOwner(userId) && resource != null;
-    }
-
-    /**
-     * Validates that the plantId in the document body matches the plantId in the path.
-     * This enforces relational integrity between sensor data and its parent plant.
-     */
-    function hasValidSensorDataOnCreate(plantId) {
-      return request.resource.data.plantId == plantId;
-    }
-    
-    /**
-     * Enforces that the plantId relationship cannot be changed after creation.
-     */
-    function isSensorDataRelationshipImmutable() {
-      return request.resource.data.plantId == resource.data.plantId;
-    }
-
-    // ------------------------------------------------------------------------
-    // User Profile Rules
-    // ------------------------------------------------------------------------
-
-    /**
-     * @description Secures a user's root document. This path is often used for
-     *              storing user profile information.
-     * @path /users/{userId}
-     * @allow (create) An authenticated user creating their own user document.
-     *        auth.uid: "user_abc", path: /users/user_abc
-     * @deny  (list) A user trying to list all other users in the system.
-     *        auth.uid: "user_abc", path: /users
-     * @principle Restricts access to a user's own data tree and prevents user enumeration.
-     */
     match /users/{userId} {
-      allow get: if isOwner(userId);
-      allow list: if false;
-      allow create: if isOwner(userId);
-      allow update: if isExistingOwner(userId);
-      allow delete: if false; // User profiles are typically not deletable by the user.
+      allow read, write: if isOwner(userId);
     }
 
-    // ------------------------------------------------------------------------
-    // Plant Data Rules
-    // ------------------------------------------------------------------------
-
-    /**
-     * @description Secures the plant documents owned by a specific user.
-     * @path /users/{userId}/plants/{plantId}
-     * @allow (get, list, create) A user managing their own collection of plants.
-     *        auth.uid: "user_abc", path: /users/user_abc/plants/plant_123
-     * @deny  (update, delete) A user trying to modify another user's plant.
-     *        auth.uid: "user_xyz", path: /users/user_abc/plants/plant_123
-     * @principle Enforces strict document ownership for all read and write operations.
-     */
-    match /users/{userId}/plants/{plantId} {
-      allow get: if isOwner(userId);
-      allow list: if isOwner(userId);
-      allow create: if isOwner(userId);
-      allow update: if isExistingOwner(userId);
-      allow delete: if isExistingOwner(userId);
+    match /farms/{farmId} {
+      allow read: if isSignedIn();
+      allow create: if isOwner(request.resource.data.userId);
+      allow update: if isOwner(resource.data.userId);
+      allow delete: if isOwner(resource.data.userId);
     }
 
-    // ------------------------------------------------------------------------
-    // Device Data Rules
-    // ------------------------------------------------------------------------
-
-    /**
-     * @description Secures the device documents owned by a specific user.
-     * @path /users/{userId}/devices/{deviceId}
-     * @allow (get, create) A user registering or viewing their own monitoring devices.
-     *        auth.uid: "user_abc", path: /users/user_abc/devices/device_xyz
-     * @deny  (list, update) A user trying to access another user's devices.
-     *        auth.uid: "user_xyz", path: /users/user_abc/devices
-     * @principle Enforces strict document ownership for all read and write operations.
-     */
-    match /users/{userId}/devices/{deviceId} {
-      allow get: if isOwner(userId);
-      allow list: if isOwner(userId);
-      allow create: if isOwner(userId);
-      allow update: if isExistingOwner(userId);
-      allow delete: if isExistingOwner(userId);
+    match /devices/{deviceId} {
+      allow read: if isSignedIn();
+      allow create: if isOwner(request.resource.data.userId);
+      allow update: if isOwner(resource.data.userId);
+      allow delete: if isOwner(resource.data.userId);
     }
 
-    // ------------------------------------------------------------------------
-    // Sensor Data Rules
-    // ------------------------------------------------------------------------
-
-    /**
-     * @description Secures sensor data, which is nested under a specific plant.
-     *              Access is inherited from the parent user path.
-     * @path /users/{userId}/plants/{plantId}/sensorData/{sensorDataId}
-     * @allow (create) An authenticated device (as the user) uploading new sensor data.
-     *        auth.uid: "user_abc", path: /users/user_abc/plants/plant_123/sensorData/reading_456
-     * @deny  (update) Any user trying to modify historical sensor data from another user.
-     *        auth.uid: "user_xyz", path: /users/user_abc/plants/plant_123/sensorData/reading_456
-     * @principle Validates relational integrity by ensuring sensor data is created with a
-     *            `plantId` that matches its location in the database.
-     */
-    match /users/{userId}/plants/{plantId}/sensorData/{sensorDataId} {
-      allow get: if isOwner(userId);
-      allow list: if isOwner(userId);
-      allow create: if isOwner(userId) && hasValidSensorDataOnCreate(plantId);
-      allow update: if isExistingOwner(userId) && isSensorDataRelationshipImmutable();
-      allow delete: if isExistingOwner(userId);
+    match /cropInfo/{cropInfoId} {
+      allow read: if isSignedIn();
+      allow create, update: if isOwner(request.resource.data.userId) && cropInfoId == request.resource.data.userId + '_' + request.resource.data.farmId;
+      allow delete: if isOwner(resource.data.userId);
     }
   }
 }

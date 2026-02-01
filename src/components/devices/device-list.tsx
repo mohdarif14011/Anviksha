@@ -11,6 +11,9 @@ interface DeviceListProps {
 }
 
 export function DeviceList({ devices }: DeviceListProps) {
+    if (devices.length === 0) {
+        return <p className="text-center text-muted-foreground py-8">No devices found.</p>
+    }
     return (
         <div className="space-y-3">
             {devices.map((device) => (

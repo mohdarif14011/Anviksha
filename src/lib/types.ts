@@ -15,6 +15,7 @@ export type Farm = {
   name: string;
   location: string;
   sensorData: SensorData;
+  userId: string;
 };
 
 export type CropRequirements = {
@@ -29,6 +30,8 @@ export type Device = {
   type: 'Sensor' | 'Camera';
   status: 'Online' | 'Offline';
   location: string;
+  farmId: string;
+  userId: string;
   imageUrl?: string;
 };
 
@@ -39,4 +42,6 @@ export type CropInfo = {
   soilType: string;
   irrigationMethod: string;
   waterSource: string;
+  farmId: string;
+  userId: string;
 };

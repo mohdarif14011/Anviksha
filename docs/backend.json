@@ -1,196 +1,126 @@
 {
   "entities": {
-    "Plant": {
-      "$schema": "http://json-schema.org/draft-07/schema#",
-      "title": "Plant",
+    "UserProfile": {
+      "title": "User Profile",
+      "description": "Represents a user's profile information.",
       "type": "object",
-      "description": "Represents a plant being monitored.",
       "properties": {
-        "id": {
-          "type": "string",
-          "description": "Unique identifier for the Plant entity."
+        "displayName": {
+          "type": "string"
         },
+        "email": {
+          "type": "string"
+        }
+      }
+    },
+    "Farm": {
+      "title": "Farm",
+      "description": "Represents a farm.",
+      "type": "object",
+      "properties": {
         "name": {
-          "type": "string",
-          "description": "The name of the plant."
-        },
-        "species": {
-          "type": "string",
-          "description": "The species of the plant."
+          "type": "string"
         },
         "location": {
-          "type": "string",
-          "description": "The location of the plant (e.g., garden, balcony)."
+          "type": "string"
         },
-        "datePlanted": {
-          "type": "string",
-          "description": "The date the plant was planted.",
-          "format": "date-time"
+        "userId": {
+          "type": "string"
+        },
+        "sensorData": {
+          "type": "object",
+          "properties": {
+            "temperature": { "type": "number" },
+            "soilMoisture": { "type": "number" },
+            "phLevel": { "type": "number" },
+            "npk": { "type": "string" },
+            "nitrogen_actual": { "type": "number" },
+            "phosphorus_actual": { "type": "number" },
+            "potassium_actual": { "type": "number" },
+            "electricalConductivity": { "type": "number" },
+            "soilTemperature": { "type": "number" }
+          }
         }
       },
-      "required": [
-        "id",
-        "name",
-        "species"
-      ]
-    },
-    "SensorData": {
-      "$schema": "http://json-schema.org/draft-07/schema#",
-      "title": "SensorData",
-      "type": "object",
-      "description": "Represents sensor data readings for a plant.",
-      "properties": {
-        "id": {
-          "type": "string",
-          "description": "Unique identifier for the SensorData entity."
-        },
-        "plantId": {
-          "type": "string",
-          "description": "Reference to Plant. (Relationship: Plant 1:N SensorData)"
-        },
-        "temperature": {
-          "type": "number",
-          "description": "The temperature reading in Celsius."
-        },
-        "humidity": {
-          "type": "number",
-          "description": "The humidity reading as a percentage."
-        },
-        "soilMoisture": {
-          "type": "number",
-          "description": "The soil moisture level."
-        },
-        "phLevel": {
-          "type": "number",
-          "description": "The pH level of the soil."
-        },
-        "wind": {
-          "type": "number",
-          "description": "Wind speed."
-        },
-        "timestamp": {
-          "type": "string",
-          "description": "The timestamp of the sensor data reading.",
-          "format": "date-time"
-        }
-      },
-      "required": [
-        "id",
-        "plantId",
-        "temperature",
-        "humidity",
-        "soilMoisture",
-        "phLevel",
-        "timestamp"
-      ]
+      "required": ["name", "location", "userId", "sensorData"]
     },
     "Device": {
-      "$schema": "http://json-schema.org/draft-07/schema#",
       "title": "Device",
-      "type": "object",
       "description": "Represents a sensor device.",
+      "type": "object",
       "properties": {
-        "id": {
-          "type": "string",
-          "description": "Unique identifier for the Device entity."
-        },
         "name": {
-          "type": "string",
-          "description": "The name of the sensor device."
+          "type": "string"
         },
         "type": {
           "type": "string",
-          "description": "The type of sensor device (e.g., temperature, humidity)."
+          "enum": ["Sensor", "Camera"]
         },
-        "plantId": {
+        "status": {
           "type": "string",
-          "description": "Reference to Plant. (Relationship: Plant 1:N Device)"
+          "enum": ["Online", "Offline"]
         },
         "location": {
-          "type": "string",
-          "description": "The location of the sensor device."
+          "type": "string"
+        },
+        "farmId": {
+          "type": "string"
+        },
+        "userId": {
+          "type": "string"
+        },
+        "imageUrl": {
+          "type": "string"
         }
       },
-      "required": [
-        "id",
-        "name",
-        "type"
-      ]
+      "required": ["name", "type", "status", "location", "farmId", "userId"]
+    },
+    "CropInfo": {
+      "title": "Crop Info",
+      "description": "Represents crop information for a farm.",
+      "type": "object",
+      "properties": {
+        "cropType": { "type": "string" },
+        "cropStage": { "type": "string" },
+        "fieldSize": { "type": "string" },
+        "soilType": { "type": "string" },
+        "irrigationMethod": { "type": "string" },
+        "waterSource": { "type": "string" },
+        "farmId": { "type": "string" },
+        "userId": { "type": "string" }
+      },
+      "required": ["cropType", "cropStage", "fieldSize", "soilType", "irrigationMethod", "waterSource", "farmId", "userId"]
     }
   },
   "auth": {
     "providers": [
-      "password",
       "anonymous"
     ]
   },
   "firestore": {
-    "structure": [
-      {
-        "path": "/users/{userId}/plants/{plantId}",
-        "definition": {
-          "entityName": "Plant",
-          "schema": {
-            "$ref": "#/backend/entities/Plant"
-          },
-          "description": "Stores plant information for each user. Path-based ownership enables simple security rules.",
-          "params": [
-            {
-              "name": "userId",
-              "description": "The ID of the user who owns the plant."
-            },
-            {
-              "name": "plantId",
-              "description": "The ID of the plant."
-            }
-          ]
-        }
+    "/users/{userId}": {
+      "schema": {
+        "$ref": "#/backend/entities/UserProfile"
       },
-      {
-        "path": "/users/{userId}/plants/{plantId}/sensorData/{sensorDataId}",
-        "definition": {
-          "entityName": "SensorData",
-          "schema": {
-            "$ref": "#/backend/entities/SensorData"
-          },
-          "description": "Stores sensor data readings for each plant. Path-based ownership ensures data is scoped to the owning user's plant.",
-          "params": [
-            {
-              "name": "userId",
-              "description": "The ID of the user who owns the plant."
-            },
-            {
-              "name": "plantId",
-              "description": "The ID of the plant to which the sensor data belongs."
-            },
-            {
-              "name": "sensorDataId",
-              "description": "The ID of the sensor data reading."
-            }
-          ]
-        }
+      "description": "Stores user profile information."
+    },
+    "/farms/{farmId}": {
+      "schema": {
+        "$ref": "#/backend/entities/Farm"
       },
-      {
-        "path": "/users/{userId}/devices/{deviceId}",
-        "definition": {
-          "entityName": "Device",
-          "schema": {
-            "$ref": "#/backend/entities/Device"
-          },
-          "description": "Stores device information for each user.  Path-based ownership enables simple security rules.",
-          "params": [
-            {
-              "name": "userId",
-              "description": "The ID of the user who owns the device."
-            },
-            {
-              "name": "deviceId",
-              "description": "The ID of the device."
-            }
-          ]
-        }
-      }
-    ],
-    "reasoning": "The Firestore structure is designed to optimize for secure access, scalability, and real-time data retrieval for the Verdant Vista application. It prioritizes path-based ownership for user-specific data (plants and related sensor data) and leverages structural segregation to maintain a homogeneous security posture within each collection. The structure facilitates simple, robust, and easily debuggable security rules.\n\nSpecifically, the `/users/{userId}/plants/{plantId}` structure establishes clear ownership. Sensor data is then nested under each plant using `/users/{userId}/plants/{plantId}/sensorData/{sensorDataId}`. This design offers excellent scalability because queries can be targeted to a specific user's plants and their associated sensor data, avoiding large collection scans. The structure also avoids authorization independence issues because sensor data is always accessed in the context of a user-owned plant.\n\nQAPs (Rules are not filters) is achieved through the segregation of data into user-owned subcollections, ensuring that list operations are always scoped to a specific user's data and that rules can be applied without the need for filtering based on document content."
+      "description": "Stores farm information."
+    },
+    "/devices/{deviceId}": {
+      "schema": {
+        "$ref": "#/backend/entities/Device"
+      },
+      "description": "Stores device information."
+    },
+    "/cropInfo/{cropInfoId}": {
+        "schema": {
+            "$ref": "#/backend/entities/CropInfo"
+        },
+        "description": "Stores crop information for a farm, with a composite ID of userId_farmId."
+    }
   }
 }

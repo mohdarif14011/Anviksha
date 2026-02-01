@@ -37,6 +37,8 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { format } from 'date-fns';
 import { PageHeader } from '@/components/layout/page-header';
 import { useI18n } from '@/lib/i18n';
+import { useDoc, useFirestore, useUser, useMemoFirebase } from '@/firebase';
+import { doc } from 'firebase/firestore';
 
 
 const cropInfoItems = [
@@ -135,6 +137,10 @@ function IrrigationRecommendation({
 
   if (!cropInfo) {
     return <p className="text-muted-foreground">{placeholderText}</p>;
+  }
+  
+  if (!sensorData) {
+      return <Skeleton className="h-32 w-full" />
   }
 
   const isLoading = isDataLoading || isRecoLoading;
@@ -296,6 +302,10 @@ function FertilizerRecommendation({
     return <p className="text-muted-foreground">{placeholderText}</p>;
   }
 
+   if (!sensorData) {
+      return <Skeleton className="h-24 w-full" />
+  }
+
   const isPageLoading = isLoading || isRecoLoading;
 
   if (isPageLoading && !recommendation) {
@@ -367,25 +377,34 @@ function FertilizerRecommendation({
 
 export default function AiTasksPage() {
   const { t } = useI18n();
-  const { weather, sensorData, isLoading, error } = useAppContext();
-  const [cropInfo, setCropInfo] = useState<CropInfo | null>(null);
+  const { weather, sensorData, isLoading, error, selectedFarm } = useAppContext();
+  const firestore = useFirestore();
+  const { user } = useUser();
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [isInitialSetup, setIsInitialSetup] = useState(false);
 
+  const cropInfoDocRef = useMemoFirebase(() => {
+    if (!user || !selectedFarm) return null;
+    return doc(firestore, 'cropInfo', `${user.uid}_${selectedFarm.id}`);
+  }, [firestore, user, selectedFarm]);
+  
+  const { data: cropInfo, isLoading: isCropInfoLoading } = useDoc<CropInfo>(cropInfoDocRef);
+
   useEffect(() => {
-    // In a real app, this would be loaded from localStorage or an API
-    const savedCropInfo = localStorage.getItem('cropInfo');
-    if (savedCropInfo) {
-      setCropInfo(JSON.parse(savedCropInfo));
-    } else {
+    if (!isCropInfoLoading && !cropInfo && selectedFarm) {
       setIsFormOpen(true);
       setIsInitialSetup(true);
     }
-  }, []);
+  }, [isCropInfoLoading, cropInfo, selectedFarm]);
 
-  const handleFormSave = (data: CropInfo) => {
-    setCropInfo(data);
-    localStorage.setItem('cropInfo', JSON.stringify(data));
+  const handleFormSave = (data: Omit<CropInfo, 'farmId' | 'userId'>) => {
+    if (!user || !selectedFarm) return;
+    const fullCropInfo = {
+        ...data,
+        farmId: selectedFarm.id,
+        userId: user.uid,
+    }
+    // This will be handled by the form now
     setIsFormOpen(false);
     if(isInitialSetup) {
       setIsInitialSetup(false);
@@ -402,13 +421,16 @@ export default function AiTasksPage() {
     }
   }
 
-  const placeholderText = t('ai_tasks.form_placeholder');
+  const pageIsLoading = isLoading || isCropInfoLoading;
+
 
   return (
     <>
       <PageHeader title={t('header.ai_tasks')} />
       <div className="p-4 space-y-4">
-        {cropInfo ? (
+        {pageIsLoading ? (
+            <Skeleton className="h-32 w-full" />
+        ) : cropInfo ? (
           <Card>
             <CardHeader className="flex flex-row items-center justify-between p-3">
               <div className="space-y-1">
@@ -428,7 +450,7 @@ export default function AiTasksPage() {
                         {t(item.labelKey)}
                       </span>
                       <span className="font-semibold">
-                        {cropInfo[item.key]}
+                        {cropInfo[item.key as keyof CropInfo]}
                       </span>
                     </div>
                   </div>
@@ -442,7 +464,7 @@ export default function AiTasksPage() {
               <div className="space-y-1">
                 <CardTitle className="text-base">{t('ai_tasks.crop_field_info')}</CardTitle>
               </div>
-              <Button variant="outline" size="sm" onClick={() => setIsFormOpen(true)}>
+              <Button variant="outline" size="sm" onClick={() => setIsFormOpen(true)} disabled={!selectedFarm}>
                 <Pencil className="h-4 w-4 mr-2" />
                 {t('ai_tasks.add_info')}
               </Button>
@@ -483,7 +505,7 @@ export default function AiTasksPage() {
                   cropInfo={cropInfo}
                   weather={weather}
                   sensorData={sensorData}
-                  isLoading={isLoading}
+                  isLoading={pageIsLoading}
                   error={error}
                 />
               </CardContent>
@@ -501,7 +523,7 @@ export default function AiTasksPage() {
                  <FertilizerRecommendation
                     cropInfo={cropInfo}
                     sensorData={sensorData}
-                    isLoading={isLoading}
+                    isLoading={pageIsLoading}
                     error={error}
                 />
               </CardContent>

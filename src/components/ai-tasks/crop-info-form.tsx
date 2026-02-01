@@ -30,6 +30,9 @@ import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import type { CropInfo } from '@/lib/types';
 import { useI18n } from '@/lib/i18n';
+import { useFirestore, setDocumentNonBlocking, useUser } from '@/firebase';
+import { useAppContext } from '@/context/app-context';
+import { doc } from 'firebase/firestore';
 
 const formSchema = z.object({
   cropType: z.string().min(1, 'Crop type is required.'),
@@ -41,10 +44,12 @@ const formSchema = z.object({
   waterSource: z.string().min(1, 'Water source is required.'),
 });
 
+type FormSchemaType = z.infer<typeof formSchema>;
+
 interface CropInfoFormProps {
   isOpen: boolean;
   onOpenChange: (open: boolean) => void;
-  onSave: (data: CropInfo) => void;
+  onSave: (data: Omit<CropInfo, 'farmId' | 'userId'>) => void;
   initialData: CropInfo | null;
   isInitialSetup: boolean;
 }
@@ -64,6 +69,9 @@ export function CropInfoForm({
   isInitialSetup,
 }: CropInfoFormProps) {
   const { t } = useI18n();
+  const firestore = useFirestore();
+  const { user } = useUser();
+  const { selectedFarm } = useAppContext();
 
   const getDefaultValues = () => {
     if (initialData) {
@@ -85,13 +93,19 @@ export function CropInfoForm({
     };
   };
 
-  const form = useForm<z.infer<typeof formSchema>>({
+  const form = useForm<FormSchemaType>({
     resolver: zodResolver(formSchema),
     defaultValues: getDefaultValues(),
   });
+  
+  useEffect(() => {
+    form.reset(getDefaultValues());
+  }, [initialData, form]);
 
-  function onSubmit(values: z.infer<typeof formSchema>) {
-    const cropInfo: CropInfo = {
+  function onSubmit(values: FormSchemaType) {
+    if (!user || !selectedFarm) return;
+    
+    const cropInfo: Omit<CropInfo, 'id' | 'farmId' | 'userId'> = {
       cropType: values.cropType,
       cropStage: values.cropStage,
       fieldSize: `${values.fieldSizeValue} ${values.fieldSizeUnit}`,
@@ -99,6 +113,10 @@ export function CropInfoForm({
       irrigationMethod: values.irrigationMethod,
       waterSource: values.waterSource,
     };
+    
+    const docRef = doc(firestore, 'cropInfo', `${user.uid}_${selectedFarm.id}`);
+    setDocumentNonBlocking(docRef, { ...cropInfo, farmId: selectedFarm.id, userId: user.uid }, { merge: true });
+
     onSave(cropInfo);
   }
 

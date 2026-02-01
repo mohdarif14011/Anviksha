@@ -13,7 +13,7 @@ export default function Home() {
   const { sensorData, isLoading } = useAppContext();
   const { t } = useI18n();
 
-  if (isLoading) {
+  if (isLoading || !sensorData) {
     return (
       <div className="bg-background min-h-screen">
         <div className="p-2 space-y-2">

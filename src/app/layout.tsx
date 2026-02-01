@@ -4,6 +4,7 @@ import { BottomNav } from '@/components/layout/bottom-nav';
 import { I18nProvider } from '@/lib/i18n/index.tsx';
 import { AppProvider } from '@/context/app-context';
 import './globals.css';
+import { FirebaseClientProvider } from '@/firebase';
 
 export const metadata: Metadata = {
   title: 'Verdant Vista',
@@ -27,11 +28,13 @@ export default function RootLayout({
       </head>
       <body className="font-body antialiased">
         <I18nProvider>
-          <AppProvider>
-            <main className="pb-24 bg-background">{children}</main>
-            <BottomNav />
-            <Toaster />
-          </AppProvider>
+          <FirebaseClientProvider>
+            <AppProvider>
+              <main className="pb-24 bg-background">{children}</main>
+              <BottomNav />
+              <Toaster />
+            </AppProvider>
+          </FirebaseClientProvider>
         </I18nProvider>
       </body>
     </html>

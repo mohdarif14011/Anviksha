@@ -14,6 +14,8 @@ export function FarmSelector() {
   const { t } = useI18n();
   const { farms, selectedFarm, setSelectedFarmId } = useAppContext();
 
+  if (!selectedFarm) return null;
+
   return (
     <Select value={selectedFarm.id} onValueChange={setSelectedFarmId}>
       <SelectTrigger className="w-[180px]">
