@@ -59,7 +59,7 @@ export default function DevicesPage() {
         <Card>
           <CardHeader className="flex flex-row items-center justify-between">
             <CardTitle>{t('devices.device_management')}</CardTitle>
-            <Button onClick={() => setIsSheetOpen(true)} disabled={!selectedFarmId}>
+            <Button onClick={() => setIsSheetOpen(true)}>
               <Plus className="mr-2 h-4 w-4" />
               {t('devices.add_new_device')}
             </Button>
