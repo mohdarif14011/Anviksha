@@ -67,7 +67,25 @@
   },
   "devices": {
     "device_management": "Device Management",
-    "description": "Device management features will be available here."
+    "description": "Device management features will be available here.",
+    "add_new_device": "Add New Device",
+    "no_devices": "You have no devices yet. Add one to get started.",
+    "step1_title": "Step 1: Scan QR Code",
+    "step1_desc": "Point your camera at the QR code on your device.",
+    "camera_permission_needed": "Camera permission is needed to scan the QR code.",
+    "requesting_camera": "Requesting camera access...",
+    "camera_access_denied_title": "Camera Access Denied",
+    "camera_access_denied_desc": "Please enable camera permissions in your browser settings to continue.",
+    "camera_access_required_title": "Camera Access Required",
+    "camera_access_required_desc": "Please allow camera access in your browser to scan the QR code.",
+    "simulate_scan_button": "Simulate Scan & Continue",
+    "step2_title": "Step 2: Add Device Details",
+    "step2_desc": "Provide a name and location for your new device within the farm.",
+    "device_location_label": "Device Location",
+    "device_location_placeholder": "e.g., Zone A, Back field",
+    "device_name_label": "Device Name",
+    "device_name_placeholder": "e.g., Soil Sensor 1",
+    "device_added_title": "Device Added"
   },
   "settings": {
     "title": "Settings",
