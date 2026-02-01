@@ -15,7 +15,7 @@
     },
     "Device": {
       "title": "Device",
-      "description": "Represents a sensor device.",
+      "description": "Represents a sensor device and its associated crop and recommendation data.",
       "type": "object",
       "properties": {
         "name": {
@@ -43,6 +43,43 @@
         },
         "imageUrl": {
           "type": "string"
+        },
+        "cropType": {
+          "type": "string"
+        },
+        "cropStage": {
+          "type": "string"
+        },
+        "fieldSize": {
+          "type": "string"
+        },
+        "soilType": {
+          "type": "string"
+        },
+        "irrigationMethod": {
+          "type": "string"
+        },
+        "waterSource": {
+          "type": "string"
+        },
+        "irrigationRecommendation": {
+          "type": "string"
+        },
+        "nextIrrigationDate": {
+          "type": "string",
+          "format": "date"
+        },
+        "fertilizerRecommendation": {
+          "type": "string"
+        },
+        "requiredUrea": {
+          "type": "number"
+        },
+        "requiredDap": {
+          "type": "number"
+        },
+        "requiredMop": {
+          "type": "number"
         }
       },
       "required": [
@@ -101,47 +138,6 @@
         "soilTemperature",
         "userId"
       ]
-    },
-    "CropInfo": {
-      "title": "Crop Info",
-      "description": "Represents crop information for a device/farm.",
-      "type": "object",
-      "properties": {
-        "cropType": {
-          "type": "string"
-        },
-        "cropStage": {
-          "type": "string"
-        },
-        "fieldSize": {
-          "type": "string"
-        },
-        "soilType": {
-          "type": "string"
-        },
-        "irrigationMethod": {
-          "type": "string"
-        },
-        "waterSource": {
-          "type": "string"
-        },
-        "deviceId": {
-          "type": "string"
-        },
-        "userId": {
-          "type": "string"
-        }
-      },
-      "required": [
-        "cropType",
-        "cropStage",
-        "fieldSize",
-        "soilType",
-        "irrigationMethod",
-        "waterSource",
-        "deviceId",
-        "userId"
-      ]
     }
   },
   "auth": {
@@ -160,19 +156,13 @@
       "schema": {
         "$ref": "#/backend/entities/Device"
       },
-      "description": "Stores device information."
+      "description": "Stores device information, crop details, and AI recommendations."
     },
     "/sensors/{sensorId}": {
       "schema": {
         "$ref": "#/backend/entities/SensorData"
       },
       "description": "Stores the latest sensor readings for a device. The document ID (sensorId) must match the deviceId."
-    },
-    "/cropInfo/{cropInfoId}": {
-      "schema": {
-        "$ref": "#/backend/entities/CropInfo"
-      },
-      "description": "Stores crop information for a device, with a composite ID of userId_deviceId."
     }
   }
 }

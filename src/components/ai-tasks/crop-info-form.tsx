@@ -28,9 +28,9 @@ import {
 } from '@/components/ui/select';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
-import type { CropInfo } from '@/lib/types';
+import type { Device } from '@/lib/types';
 import { useI18n } from '@/lib/i18n';
-import { useFirestore, setDocumentNonBlocking, useUser } from '@/firebase';
+import { useFirestore, updateDocumentNonBlocking } from '@/firebase';
 import { useAppContext } from '@/context/app-context';
 import { doc } from 'firebase/firestore';
 import { useEffect } from 'react';
@@ -50,8 +50,7 @@ type FormSchemaType = z.infer<typeof formSchema>;
 interface CropInfoFormProps {
   isOpen: boolean;
   onOpenChange: (open: boolean) => void;
-  onSave: (data: Omit<CropInfo, 'deviceId' | 'userId'>) => void;
-  initialData: CropInfo | null;
+  initialData: Device | null;
   isInitialSetup: boolean;
 }
 
@@ -65,22 +64,24 @@ const fieldSizeUnitOptions = ['Acres', 'Hectares', 'Square Meters', 'Square Feet
 export function CropInfoForm({
   isOpen,
   onOpenChange,
-  onSave,
   initialData,
   isInitialSetup,
 }: CropInfoFormProps) {
   const { t } = useI18n();
   const firestore = useFirestore();
-  const { user } = useUser();
-  const { selectedDevice } = useAppContext();
+  const { selectedDeviceId } = useAppContext();
 
   const getDefaultValues = () => {
     if (initialData) {
-      const [value, unit] = initialData.fieldSize.split(' ');
+      const [value, unit] = initialData.fieldSize?.split(' ') || ['', 'Acres'];
       return {
-        ...initialData,
-        fieldSizeValue: value || '',
-        fieldSizeUnit: unit || 'Acres',
+        cropType: initialData.cropType || '',
+        cropStage: initialData.cropStage || '',
+        fieldSizeValue: value,
+        fieldSizeUnit: unit,
+        soilType: initialData.soilType || '',
+        irrigationMethod: initialData.irrigationMethod || '',
+        waterSource: initialData.waterSource || '',
       };
     }
     return {
@@ -104,9 +105,9 @@ export function CropInfoForm({
   }, [initialData, form]);
 
   function onSubmit(values: FormSchemaType) {
-    if (!user || !selectedDevice) return;
+    if (!selectedDeviceId) return;
     
-    const cropInfo: Omit<CropInfo, 'id' | 'deviceId' | 'userId'> = {
+    const cropInfoData = {
       cropType: values.cropType,
       cropStage: values.cropStage,
       fieldSize: `${values.fieldSizeValue} ${values.fieldSizeUnit}`,
@@ -115,10 +116,10 @@ export function CropInfoForm({
       waterSource: values.waterSource,
     };
     
-    const docRef = doc(firestore, 'cropInfo', `${user.uid}_${selectedDevice.id}`);
-    setDocumentNonBlocking(docRef, { ...cropInfo, deviceId: selectedDevice.id, userId: user.uid }, { merge: true });
+    const docRef = doc(firestore, 'devices', selectedDeviceId);
+    updateDocumentNonBlocking(docRef, cropInfoData);
 
-    onSave(cropInfo);
+    onOpenChange(false);
   }
 
   return (

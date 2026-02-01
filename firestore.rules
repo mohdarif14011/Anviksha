@@ -26,11 +26,5 @@ service cloud.firestore {
       allow read: if isSignedIn();
       allow write: if isOwner(request.resource.data.userId);
     }
-
-    match /cropInfo/{cropInfoId} {
-      allow read: if isSignedIn();
-      allow create, update: if isOwner(request.resource.data.userId) && cropInfoId == request.resource.data.userId + '_' + request.resource.data.deviceId;
-      allow delete: if isOwner(resource.data.userId);
-    }
   }
 }

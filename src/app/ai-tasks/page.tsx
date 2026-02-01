@@ -28,7 +28,7 @@ import {
   Loader,
   CalendarDays,
 } from 'lucide-react';
-import type { CropInfo, SensorData } from '@/lib/types';
+import type { Device, SensorData } from '@/lib/types';
 import { CropInfoForm } from '@/components/ai-tasks/crop-info-form';
 import { getIrrigationRecommendation, type IrrigationRecommendationOutput, type IrrigationRecommendationInput } from '@/ai/flows/get-irrigation-recommendation-flow';
 import { getFertilizerRecommendation, type FertilizerRecommendationOutput, type FertilizerRecommendationInput } from '@/ai/flows/get-fertilizer-recommendation-flow';
@@ -37,7 +37,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { format } from 'date-fns';
 import { PageHeader } from '@/components/layout/page-header';
 import { useI18n } from '@/lib/i18n';
-import { useDoc, useFirestore, useUser, useMemoFirebase } from '@/firebase';
+import { useFirestore, updateDocumentNonBlocking } from '@/firebase';
 import { doc } from 'firebase/firestore';
 
 
@@ -75,34 +75,35 @@ const cropInfoItems = [
 ] as const;
 
 function IrrigationRecommendation({
-  cropInfo,
+  device,
   weather,
   sensorData,
   isLoading: isDataLoading,
   error: dataError,
 }: {
-  cropInfo: CropInfo | null;
+  device: Device | null;
   weather: GetWeatherOutput | null;
   sensorData: SensorData | null;
   isLoading: boolean;
   error: string | null;
 }) {
   const { t } = useI18n();
+  const firestore = useFirestore();
   const [recommendation, setRecommendation] = useState<IrrigationRecommendationOutput | null>(null);
   const [isRecoLoading, setIsRecoLoading] = useState(false);
   const [recoError, setRecoError] = useState<string | null>(null);
 
-  const fetchRecommendation = useCallback(async (currentCropInfo: CropInfo, currentWeather: GetWeatherOutput, currentSensorData: SensorData) => {
+  const fetchRecommendation = useCallback(async (currentDevice: Device, currentWeather: GetWeatherOutput, currentSensorData: SensorData) => {
     setIsRecoLoading(true);
     setRecoError(null);
     setRecommendation(null);
     try {
       const input: IrrigationRecommendationInput = {
         cropInfo: {
-          cropType: currentCropInfo.cropType,
-          cropStage: currentCropInfo.cropStage,
-          soilType: currentCropInfo.soilType,
-          irrigationMethod: currentCropInfo.irrigationMethod,
+          cropType: currentDevice.cropType || '',
+          cropStage: currentDevice.cropStage || '',
+          soilType: currentDevice.soilType || '',
+          irrigationMethod: currentDevice.irrigationMethod || '',
         },
         sensorData: {
           soilMoisture: currentSensorData.soilMoisture,
@@ -119,23 +120,31 @@ function IrrigationRecommendation({
       const result = await getIrrigationRecommendation(input);
       setRecommendation(result);
 
+      if (currentDevice.id) {
+          const deviceRef = doc(firestore, 'devices', currentDevice.id);
+          updateDocumentNonBlocking(deviceRef, {
+              irrigationRecommendation: result.recommendation,
+              nextIrrigationDate: result.nextIrrigationDate,
+          });
+      }
+
     } catch (e) {
       console.error(e);
       setRecoError(t('ai_tasks.error_generating_reco'));
     } finally {
       setIsRecoLoading(false);
     }
-  }, [t]);
+  }, [t, firestore]);
 
   useEffect(() => {
-    if (cropInfo && weather && sensorData) {
-      fetchRecommendation(cropInfo, weather, sensorData);
+    if (device?.cropType && weather && sensorData) {
+      fetchRecommendation(device, weather, sensorData);
     }
-  }, [cropInfo, weather, sensorData, fetchRecommendation]);
+  }, [device, weather, sensorData, fetchRecommendation]);
 
   const placeholderText = t('ai_tasks.form_placeholder');
 
-  if (!cropInfo) {
+  if (!device?.cropType) {
     return <p className="text-muted-foreground">{placeholderText}</p>;
   }
   
@@ -144,8 +153,11 @@ function IrrigationRecommendation({
   }
 
   const isLoading = isDataLoading || isRecoLoading;
+  
+  const currentRecommendation = recommendation || (device.irrigationRecommendation ? { recommendation: device.irrigationRecommendation, nextIrrigationDate: device.nextIrrigationDate || '' } : null);
 
-  if (isLoading && !recommendation) {
+
+  if (isLoading && !currentRecommendation) {
     return (
       <div className="space-y-4">
         <Skeleton className="h-32 w-full" />
@@ -165,12 +177,12 @@ function IrrigationRecommendation({
     return (
         <div className="text-destructive text-center p-4 border border-destructive/50 rounded-lg">
             <p>{error}</p>
-            {recoError && <Button onClick={() => cropInfo && weather && sensorData && fetchRecommendation(cropInfo, weather, sensorData)} variant="link">{t('ai_tasks.try_again')}</Button>}
+            {recoError && <Button onClick={() => device && weather && sensorData && fetchRecommendation(device, weather, sensorData)} variant="link">{t('ai_tasks.try_again')}</Button>}
         </div>
     );
   }
 
-  if (recommendation && weather && sensorData) {
+  if (currentRecommendation && weather && sensorData) {
     const threeDayRainfall = weather.forecast.slice(0, 3).reduce((acc, day) => acc + day.totalPrecipitation, 0);
     const threeDayForecast = weather.forecast.slice(0, 3);
     const minTemp = Math.min(...threeDayForecast.map(d => d.lowTemp));
@@ -179,7 +191,7 @@ function IrrigationRecommendation({
     
     return (
         <div className="space-y-4">
-            {isRecoLoading && <Loader className="animate-spin h-5 w-5 text-primary absolute right-6 top-6" />}
+            {(isRecoLoading) && <Loader className="animate-spin h-5 w-5 text-primary absolute right-6 top-6" />}
             
             <Card>
                 <CardContent className="p-0">
@@ -207,12 +219,12 @@ function IrrigationRecommendation({
 
             <Card className="p-3 bg-muted/50">
                 <p className="text-sm text-center text-muted-foreground">
-                    {t('ai_tasks.crop_soil_info', { cropStage: cropInfo.cropStage, cropType: cropInfo.cropType, soilType: cropInfo.soilType })}
+                    {t('ai_tasks.crop_soil_info', { cropStage: device.cropStage, cropType: device.cropType, soilType: device.soilType })}
                 </p>
             </Card>
             
             <div className="leading-relaxed space-y-2 pt-2">
-              {recommendation.recommendation.split('\n').filter(line => line.trim()).map((line, index) => {
+              {currentRecommendation.recommendation.split('\n').filter(line => line.trim()).map((line, index) => {
                   if (line.trim().startsWith('*')) {
                       return (
                           <div key={index} className="flex items-start pl-4">
@@ -224,22 +236,24 @@ function IrrigationRecommendation({
                   return <p key={index}>{line}</p>;
               })}
             </div>
-            <div className="grid grid-cols-1 gap-4 pt-2">
-                <Card>
-                    <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                        <CardTitle className="text-sm font-medium">{t('ai_tasks.next_irrigation')}</CardTitle>
-                        <CalendarDays className="h-4 w-4 text-muted-foreground" />
-                    </CardHeader>
-                    <CardContent>
-                        <div className="text-2xl font-bold">
-                            {format(new Date(recommendation.nextIrrigationDate), "MMM dd")}
-                        </div>
-                        <p className="text-xs text-muted-foreground">
-                            {format(new Date(recommendation.nextIrrigationDate), "EEEE")}
-                        </p>
-                    </CardContent>
-                </Card>
-            </div>
+            {currentRecommendation.nextIrrigationDate && (
+                <div className="grid grid-cols-1 gap-4 pt-2">
+                    <Card>
+                        <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                            <CardTitle className="text-sm font-medium">{t('ai_tasks.next_irrigation')}</CardTitle>
+                            <CalendarDays className="h-4 w-4 text-muted-foreground" />
+                        </CardHeader>
+                        <CardContent>
+                            <div className="text-2xl font-bold">
+                                {format(new Date(currentRecommendation.nextIrrigationDate), "MMM dd")}
+                            </div>
+                            <p className="text-xs text-muted-foreground">
+                                {format(new Date(currentRecommendation.nextIrrigationDate), "EEEE")}
+                            </p>
+                        </CardContent>
+                    </Card>
+                </div>
+            )}
         </div>
     );
   }
@@ -248,30 +262,31 @@ function IrrigationRecommendation({
 }
 
 function FertilizerRecommendation({
-  cropInfo,
+  device,
   sensorData,
   isLoading,
   error,
 }: {
-  cropInfo: CropInfo | null;
+  device: Device | null;
   sensorData: SensorData | null;
   isLoading: boolean;
   error: string | null;
 }) {
   const { t } = useI18n();
+  const firestore = useFirestore();
   const [recommendation, setRecommendation] = useState<FertilizerRecommendationOutput | null>(null);
   const [isRecoLoading, setIsRecoLoading] = useState(false);
   const [recoError, setRecoError] = useState<string | null>(null);
 
-  const fetchRecommendation = useCallback(async (currentCropInfo: CropInfo, currentSensorData: SensorData) => {
+  const fetchRecommendation = useCallback(async (currentDevice: Device, currentSensorData: SensorData) => {
     setIsRecoLoading(true);
     setRecoError(null);
     setRecommendation(null);
     try {
       const input: FertilizerRecommendationInput = {
-        cropType: currentCropInfo.cropType,
-        cropStage: currentCropInfo.cropStage,
-        soilType: currentCropInfo.soilType,
+        cropType: currentDevice.cropType || '',
+        cropStage: currentDevice.cropStage || '',
+        soilType: currentDevice.soilType || '',
         sensorData: {
           nitrogen_actual: currentSensorData.nitrogen_actual,
           phosphorus_actual: currentSensorData.phosphorus_actual,
@@ -282,23 +297,33 @@ function FertilizerRecommendation({
       const result = await getFertilizerRecommendation(input);
       setRecommendation(result);
 
+      if (currentDevice.id) {
+        const deviceRef = doc(firestore, 'devices', currentDevice.id);
+        updateDocumentNonBlocking(deviceRef, {
+            fertilizerRecommendation: result.recommendation,
+            requiredUrea: result.urea,
+            requiredDap: result.dap,
+            requiredMop: result.mop,
+        });
+      }
+
     } catch (e) {
       console.error(e);
       setRecoError(t('ai_tasks.error_generating_fertilizer_reco'));
     } finally {
       setIsRecoLoading(false);
     }
-  }, [t]);
+  }, [t, firestore]);
 
   useEffect(() => {
-    if (cropInfo && sensorData) {
-      fetchRecommendation(cropInfo, sensorData);
+    if (device?.cropType && sensorData) {
+      fetchRecommendation(device, sensorData);
     }
-  }, [cropInfo, sensorData, fetchRecommendation]);
+  }, [device, sensorData, fetchRecommendation]);
 
   const placeholderText = t('ai_tasks.form_placeholder');
 
-  if (!cropInfo) {
+  if (!device?.cropType) {
     return <p className="text-muted-foreground">{placeholderText}</p>;
   }
 
@@ -307,8 +332,15 @@ function FertilizerRecommendation({
   }
 
   const isPageLoading = isLoading || isRecoLoading;
+  
+  const currentRecommendation = recommendation || (device.fertilizerRecommendation ? {
+      recommendation: device.fertilizerRecommendation,
+      urea: device.requiredUrea || 0,
+      dap: device.requiredDap || 0,
+      mop: device.requiredMop || 0,
+  } : null);
 
-  if (isPageLoading && !recommendation) {
+  if (isPageLoading && !currentRecommendation) {
     return (
       <div className="space-y-4">
         <Skeleton className="h-24 w-full" />
@@ -329,18 +361,18 @@ function FertilizerRecommendation({
     return (
         <div className="text-destructive text-center p-4 border border-destructive/50 rounded-lg">
             <p>{currentError}</p>
-            {recoError && <Button onClick={() => cropInfo && sensorData && fetchRecommendation(cropInfo, sensorData)} variant="link">{t('ai_tasks.try_again')}</Button>}
+            {recoError && <Button onClick={() => device && sensorData && fetchRecommendation(device, sensorData)} variant="link">{t('ai_tasks.try_again')}</Button>}
         </div>
     );
   }
 
-  if (recommendation) {
+  if (currentRecommendation) {
     return (
         <div className="space-y-4">
-            {isRecoLoading && <Loader className="animate-spin h-5 w-5 text-primary absolute right-6 top-6" />}
+            {(isRecoLoading) && <Loader className="animate-spin h-5 w-5 text-primary absolute right-6 top-6" />}
             
             <div className="leading-relaxed space-y-2 pt-2">
-              {recommendation.recommendation.split('\n').filter(line => line.trim()).map((line, index) => {
+              {currentRecommendation.recommendation.split('\n').filter(line => line.trim()).map((line, index) => {
                   if (line.trim().startsWith('*')) {
                       return (
                           <div key={index} className="flex items-start pl-4">
@@ -356,15 +388,15 @@ function FertilizerRecommendation({
             <div className="mt-4 border-t pt-4 space-y-2">
                 <div className="flex items-start pl-4">
                     <span className="mr-2 mt-1 text-primary">&#8226;</span>
-                    <span className="flex-1">{t('dashboard.urea')}: <span className="font-bold">{recommendation.urea} kg/ha</span></span>
+                    <span className="flex-1">{t('dashboard.urea')}: <span className="font-bold">{currentRecommendation.urea} kg/ha</span></span>
                 </div>
                 <div className="flex items-start pl-4">
                     <span className="mr-2 mt-1 text-primary">&#8226;</span>
-                    <span className="flex-1">{t('dashboard.dap')}: <span className="font-bold">{recommendation.dap} kg/ha</span></span>
+                    <span className="flex-1">{t('dashboard.dap')}: <span className="font-bold">{currentRecommendation.dap} kg/ha</span></span>
                 </div>
                 <div className="flex items-start pl-4">
                     <span className="mr-2 mt-1 text-primary">&#8226;</span>
-                    <span className="flex-1">{t('dashboard.mop')}: <span className="font-bold">{recommendation.mop} kg/ha</span></span>
+                    <span className="flex-1">{t('dashboard.mop')}: <span className="font-bold">{currentRecommendation.mop} kg/ha</span></span>
                 </div>
             </div>
         </div>
@@ -377,60 +409,32 @@ function FertilizerRecommendation({
 
 export default function AiTasksPage() {
   const { t } = useI18n();
-  const { weather, sensorData, isLoading, error, selectedDeviceId } = useAppContext();
-  const firestore = useFirestore();
-  const { user } = useUser();
+  const { weather, sensorData, isLoading, error, selectedDevice, selectedDeviceId } = useAppContext();
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [isInitialSetup, setIsInitialSetup] = useState(false);
-
-  const cropInfoDocRef = useMemoFirebase(() => {
-    if (!user?.uid || !selectedDeviceId) return null;
-    return doc(firestore, 'cropInfo', `${user.uid}_${selectedDeviceId}`);
-  }, [firestore, user?.uid, selectedDeviceId]);
   
-  const { data: cropInfo, isLoading: isCropInfoLoading } = useDoc<CropInfo>(cropInfoDocRef);
-
   useEffect(() => {
-    if (!isCropInfoLoading && !cropInfo && selectedDeviceId) {
+    if (!isLoading && selectedDevice && !selectedDevice.cropType) {
       setIsFormOpen(true);
       setIsInitialSetup(true);
     }
-  }, [isCropInfoLoading, cropInfo, selectedDeviceId]);
+  }, [isLoading, selectedDevice]);
 
-  const handleFormSave = (data: Omit<CropInfo, 'deviceId' | 'userId'>) => {
-    if (!user || !selectedDeviceId) return;
-    const fullCropInfo = {
-        ...data,
-        deviceId: selectedDeviceId,
-        userId: user.uid,
-    }
-    // This will be handled by the form now
-    setIsFormOpen(false);
-    if(isInitialSetup) {
-      setIsInitialSetup(false);
-    }
-  };
 
   const handleFormOpenChange = (open: boolean) => {
-    // Allow closing the form even during initial setup
     setIsFormOpen(open);
     if (isInitialSetup && !open) {
-      // If the user closes the initial setup form without saving,
-      // we still mark it as seen so it doesn't pop up again.
       setIsInitialSetup(false);
     }
   }
-
-  const pageIsLoading = isLoading || isCropInfoLoading;
-
 
   return (
     <>
       <PageHeader title={t('header.ai_tasks')} />
       <div className="p-4 space-y-4">
-        {pageIsLoading ? (
+        {isLoading && !selectedDevice ? (
             <Skeleton className="h-32 w-full" />
-        ) : cropInfo ? (
+        ) : selectedDevice ? (
           <Card>
             <CardHeader className="flex flex-row items-center justify-between p-3">
               <div className="space-y-1">
@@ -441,6 +445,7 @@ export default function AiTasksPage() {
               </Button>
             </CardHeader>
             <CardContent className="p-3 pt-0">
+            {selectedDevice.cropType ? (
               <div className="grid grid-cols-3 gap-2 text-xs">
                 {cropInfoItems.map((item) => (
                   <div key={item.key} className="flex items-center gap-1.5 p-1 rounded-md bg-muted/50">
@@ -450,12 +455,27 @@ export default function AiTasksPage() {
                         {t(item.labelKey)}
                       </span>
                       <span className="font-semibold">
-                        {cropInfo[item.key as keyof CropInfo]}
+                        {selectedDevice[item.key as keyof Device]}
                       </span>
                     </div>
                   </div>
                 ))}
               </div>
+               ) : (
+                <div className="grid grid-cols-3 gap-2 text-xs">
+                    {cropInfoItems.map((item) => (
+                      <div key={item.key} className="flex items-center gap-1.5 p-1 rounded-md bg-muted/50">
+                        <item.icon className="h-3 w-3 text-muted-foreground" />
+                        <div className="flex flex-col">
+                          <span className="text-muted-foreground font-medium">
+                             {t(item.labelKey)}
+                          </span>
+                          <span className="font-semibold text-muted-foreground/80">--</span>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+              )}
             </CardContent>
           </Card>
         ) : (
@@ -469,21 +489,9 @@ export default function AiTasksPage() {
                 {t('ai_tasks.add_info')}
               </Button>
             </CardHeader>
-            <CardContent className="p-3 pt-0">
-              <div className="grid grid-cols-3 gap-2 text-xs">
-                  {cropInfoItems.map((item) => (
-                    <div key={item.key} className="flex items-center gap-1.5 p-1 rounded-md bg-muted/50">
-                      <item.icon className="h-3 w-3 text-muted-foreground" />
-                      <div className="flex flex-col">
-                        <span className="text-muted-foreground font-medium">
-                           {t(item.labelKey)}
-                        </span>
-                        <span className="font-semibold text-muted-foreground/80">--</span>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-            </CardContent>
+             <CardContent className="p-3 pt-0">
+                <p className="text-sm text-muted-foreground">{t('ai_tasks.form_placeholder')}</p>
+             </CardContent>
           </Card>
         )}
 
@@ -502,10 +510,10 @@ export default function AiTasksPage() {
               </CardHeader>
               <CardContent className="relative">
                 <IrrigationRecommendation
-                  cropInfo={cropInfo}
+                  device={selectedDevice}
                   weather={weather}
                   sensorData={sensorData}
-                  isLoading={pageIsLoading}
+                  isLoading={isLoading}
                   error={error}
                 />
               </CardContent>
@@ -521,9 +529,9 @@ export default function AiTasksPage() {
               </CardHeader>
               <CardContent className="relative">
                  <FertilizerRecommendation
-                    cropInfo={cropInfo}
+                    device={selectedDevice}
                     sensorData={sensorData}
-                    isLoading={pageIsLoading}
+                    isLoading={isLoading}
                     error={error}
                 />
               </CardContent>
@@ -533,9 +541,8 @@ export default function AiTasksPage() {
 
         <CropInfoForm
           isOpen={isFormOpen}
-          onSave={handleFormSave}
           onOpenChange={handleFormOpenChange}
-          initialData={cropInfo}
+          initialData={selectedDevice}
           isInitialSetup={isInitialSetup}
         />
       </div>

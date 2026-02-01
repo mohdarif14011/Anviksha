@@ -19,21 +19,23 @@ export type Device = {
   type: 'Sensor' | 'Camera';
   status: 'Online' | 'Offline';
   imageUrl?: string;
+  // AI Tasks related fields
+  cropType?: string;
+  cropStage?: string;
+  fieldSize?: string;
+  soilType?: string;
+  irrigationMethod?: string;
+  waterSource?: string;
+  irrigationRecommendation?: string;
+  nextIrrigationDate?: string;
+  fertilizerRecommendation?: string;
+  requiredUrea?: number;
+  requiredDap?: number;
+  requiredMop?: number;
 };
 
 export type CropRequirements = {
   nitrogen_target: number; // in kg/ha
   phosphorus_target: number; // in kg/ha
   potassium_target: number; // in kg/ha
-};
-
-export type CropInfo = {
-  cropType: string;
-  cropStage: string;
-  fieldSize: string;
-  soilType: string;
-  irrigationMethod: string;
-  waterSource: string;
-  deviceId: string;
-  userId: string;
 };
