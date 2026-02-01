@@ -32,6 +32,16 @@ import { useI18n } from '@/lib/i18n';
 import { useFirestore, updateDocumentNonBlocking } from '@/firebase';
 import { doc } from 'firebase/firestore';
 import { DeviceSelector } from '@/components/dashboard/device-selector';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+import { Label } from '@/components/ui/label';
+
+const cropStageOptions = ['Planting', 'Germination', 'Vegetative', 'Flowering', 'Fruiting', 'Ripening', 'Harvest', 'Dormant'];
 
 
 function IrrigationRecommendation({
@@ -179,7 +189,7 @@ function IrrigationRecommendation({
 
             <Card className="p-3 bg-muted/50">
                 <p className="text-sm text-center text-muted-foreground">
-                    {t('ai_tasks.crop_soil_info', { cropStage: device.cropStage, cropType: device.cropType, soilType: device.soilType })}
+                    {t('ai_tasks.crop_soil_info', { cropType: device.cropType, soilType: device.soilType })}
                 </p>
             </Card>
             
@@ -370,6 +380,14 @@ function FertilizerRecommendation({
 export default function AiTasksPage() {
   const { t } = useI18n();
   const { weather, sensorData, isLoading, error, selectedDevice } = useAppContext();
+  const firestore = useFirestore();
+
+  const handleCropStageChange = (newStage: string) => {
+    if (selectedDevice) {
+      const deviceRef = doc(firestore, 'devices', selectedDevice.id);
+      updateDocumentNonBlocking(deviceRef, { cropStage: newStage });
+    }
+  };
 
   return (
     <>
@@ -393,49 +411,71 @@ export default function AiTasksPage() {
                  </CardContent>
              </Card>
         ) : (
-             <Tabs defaultValue="irrigation" className="w-full">
-                <TabsList className="grid w-full grid-cols-2">
-                    <TabsTrigger value="irrigation">{t('ai_tasks.irrigation_tab')}</TabsTrigger>
-                    <TabsTrigger value="fertilizers">{t('ai_tasks.fertilizers_tab')}</TabsTrigger>
-                </TabsList>
-                <TabsContent value="irrigation" className="mt-4">
-                    <Card>
-                    <CardHeader>
-                        <CardTitle>{t('ai_tasks.irrigation_schedule_title')}</CardTitle>
-                        <CardDescription>
-                        {t('ai_tasks.irrigation_schedule_desc')}
-                        </CardDescription>
-                    </CardHeader>
-                    <CardContent className="relative">
-                        <IrrigationRecommendation
-                        device={selectedDevice}
-                        weather={weather}
-                        sensorData={sensorData}
-                        isLoading={isLoading}
-                        error={error}
-                        />
+            <>
+                <Card>
+                    <CardContent className="p-4">
+                        <div className="space-y-2">
+                            <Label htmlFor="crop-stage-select">{t('ai_tasks.crop_stage')}</Label>
+                            <Select
+                                value={selectedDevice.cropStage || ''}
+                                onValueChange={handleCropStageChange}
+                            >
+                                <SelectTrigger id="crop-stage-select">
+                                    <SelectValue placeholder={t('ai_tasks.crop_stage_placeholder')} />
+                                </SelectTrigger>
+                                <SelectContent>
+                                    {cropStageOptions.map((option) => (
+                                        <SelectItem key={option} value={option}>{option}</SelectItem>
+                                    ))}
+                                </SelectContent>
+                            </Select>
+                        </div>
                     </CardContent>
-                    </Card>
-                </TabsContent>
-                <TabsContent value="fertilizers" className="mt-4">
-                    <Card>
-                    <CardHeader>
-                        <CardTitle>{t('ai_tasks.fertilizer_plan_title')}</CardTitle>
-                        <CardDescription>
-                        {t('ai_tasks.fertilizer_plan_desc')}
-                        </CardDescription>
-                    </CardHeader>
-                    <CardContent className="relative">
-                        <FertilizerRecommendation
+                </Card>
+                <Tabs defaultValue="irrigation" className="w-full">
+                    <TabsList className="grid w-full grid-cols-2">
+                        <TabsTrigger value="irrigation">{t('ai_tasks.irrigation_tab')}</TabsTrigger>
+                        <TabsTrigger value="fertilizers">{t('ai_tasks.fertilizers_tab')}</TabsTrigger>
+                    </TabsList>
+                    <TabsContent value="irrigation" className="mt-4">
+                        <Card>
+                        <CardHeader>
+                            <CardTitle>{t('ai_tasks.irrigation_schedule_title')}</CardTitle>
+                            <CardDescription>
+                            {t('ai_tasks.irrigation_schedule_desc')}
+                            </CardDescription>
+                        </CardHeader>
+                        <CardContent className="relative">
+                            <IrrigationRecommendation
                             device={selectedDevice}
+                            weather={weather}
                             sensorData={sensorData}
                             isLoading={isLoading}
                             error={error}
-                        />
-                    </CardContent>
-                    </Card>
-                </TabsContent>
-            </Tabs>
+                            />
+                        </CardContent>
+                        </Card>
+                    </TabsContent>
+                    <TabsContent value="fertilizers" className="mt-4">
+                        <Card>
+                        <CardHeader>
+                            <CardTitle>{t('ai_tasks.fertilizer_plan_title')}</CardTitle>
+                            <CardDescription>
+                            {t('ai_tasks.fertilizer_plan_desc')}
+                            </CardDescription>
+                        </CardHeader>
+                        <CardContent className="relative">
+                            <FertilizerRecommendation
+                                device={selectedDevice}
+                                sensorData={sensorData}
+                                isLoading={isLoading}
+                                error={error}
+                            />
+                        </CardContent>
+                        </Card>
+                    </TabsContent>
+                </Tabs>
+             </>
         )}
       </div>
     </>

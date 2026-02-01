@@ -67,7 +67,7 @@
     "rainfall_comment": "Light showers",
     "temp_and_humidity": "Temp & Humidity",
     "temp_comment": "Mild",
-    "crop_soil_info": "Analysis for {cropType} ({cropStage}) in {soilType} soil."
+    "crop_soil_info": "Analysis for {cropType} in {soilType} soil."
   },
   "devices": {
     "device_management": "Device Management",
