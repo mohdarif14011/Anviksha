@@ -14,7 +14,11 @@
     "temperature": "Temperature",
     "soil_moisture": "Soil Moisture",
     "soil_ph": "Soil pH",
-    "npk": "NPK"
+    "npk": "NPK",
+    "edit_location_title": "Edit Farm Location",
+    "edit_location_desc": "Update the location to get accurate weather forecasts.",
+    "location_label": "Location",
+    "location_placeholder": "e.g., Oakland, CA"
   },
   "weather": {
     "precip": "Precip.",

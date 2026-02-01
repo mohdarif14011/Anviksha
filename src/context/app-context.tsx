@@ -15,6 +15,7 @@ interface AppContextType {
   farms: Farm[];
   selectedFarm: Farm;
   setSelectedFarmId: (id: string) => void;
+  updateFarmLocation: (farmId: string, location: string) => void;
 }
 
 const AppContext = createContext<AppContextType | undefined>(undefined);
@@ -23,9 +24,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [weather, setWeather] = useState<GetWeatherOutput | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [selectedFarmId, setSelectedFarmId] = useState<string>(mockFarms[0].id);
+  const [farms, setFarms] = useState<Farm[]>(mockFarms);
+  const [selectedFarmId, setSelectedFarmId] = useState<string>(farms[0].id);
 
-  const selectedFarm = mockFarms.find(farm => farm.id === selectedFarmId) || mockFarms[0];
+  const selectedFarm = farms.find(farm => farm.id === selectedFarmId) || farms[0];
 
   const fetchAppData = useCallback(async (location: string) => {
     setIsLoading(true);
@@ -42,13 +44,25 @@ export function AppProvider({ children }: { children: ReactNode }) {
   }, []);
   
   useEffect(() => {
-    fetchAppData(selectedFarm.location);
+    if (selectedFarm.location) {
+      fetchAppData(selectedFarm.location);
+    }
   }, [selectedFarm, fetchAppData]);
 
 
   const handleRefetch = useCallback(() => {
-    fetchAppData(selectedFarm.location);
+    if (selectedFarm) {
+      fetchAppData(selectedFarm.location);
+    }
   }, [fetchAppData, selectedFarm]);
+  
+  const updateFarmLocation = (farmId: string, location: string) => {
+    setFarms(currentFarms => 
+      currentFarms.map(farm => 
+          farm.id === farmId ? { ...farm, location } : farm
+      )
+    );
+  };
 
   const value = {
     weather,
@@ -56,9 +70,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
     isLoading,
     error,
     refetch: handleRefetch,
-    farms: mockFarms,
+    farms,
     selectedFarm,
     setSelectedFarmId,
+    updateFarmLocation,
   };
 
   return <AppContext.Provider value={value}>{children}</AppContext.Provider>;
