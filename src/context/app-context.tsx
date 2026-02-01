@@ -16,6 +16,8 @@ import {
   useCollection,
   useMemoFirebase,
   useUser,
+  initiateAnonymousSignIn,
+  useAuth,
 } from '@/firebase';
 import { collection, query, where } from 'firebase/firestore';
 
@@ -27,7 +29,7 @@ interface AppContextType {
   refetch: () => void;
   farms: Farm[];
   selectedFarm: Farm | null;
-  setSelectedFarmId: (id: string) => void;
+  setSelectedFarmId: (id: string | null) => void;
   updateFarmLocation: (farmId: string, location: string) => void;
 }
 
@@ -36,10 +38,17 @@ const AppContext = createContext<AppContextType | undefined>(undefined);
 export function AppProvider({ children }: { children: ReactNode }) {
   const { user, isUserLoading } = useUser();
   const firestore = useFirestore();
+  const auth = useAuth();
   const [weather, setWeather] = useState<GetWeatherOutput | null>(null);
   const [isWeatherLoading, setWeatherLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [selectedFarmId, setSelectedFarmId] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!user && !isUserLoading) {
+      initiateAnonymousSignIn(auth);
+    }
+  }, [user, isUserLoading, auth]);
 
   const farmsQuery = useMemoFirebase(() => {
     if (!user) return null;
@@ -55,11 +64,20 @@ export function AppProvider({ children }: { children: ReactNode }) {
     return farms.find(farm => farm.id === selectedFarmId) || farms[0] || null;
   }, [farms, selectedFarmId]);
 
+  // Stabilize the 'farms' dependency to prevent infinite loops.
+  const farmsJson = useMemo(() => JSON.stringify(farms), [farms]);
+
   useEffect(() => {
-    if (!selectedFarmId && farms && farms.length > 0) {
-      setSelectedFarmId(farms[0].id);
+    const currentFarms: Farm[] | null = JSON.parse(farmsJson);
+
+    if (!selectedFarmId && currentFarms && currentFarms.length > 0) {
+      setSelectedFarmId(currentFarms[0].id);
+    } else if (currentFarms && selectedFarmId && !currentFarms.find(f => f.id === selectedFarmId)) {
+      // If the selected farm is no longer in the list (e.g. deleted), select the first one.
+      setSelectedFarmId(currentFarms[0]?.id || null);
     }
-  }, [farms, selectedFarmId]);
+  }, [farmsJson, selectedFarmId]);
+
 
   const fetchAppData = useCallback(async (location: string) => {
     setWeatherLoading(true);
