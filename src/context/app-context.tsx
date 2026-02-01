@@ -59,42 +59,40 @@ export function AppProvider({ children }: { children: ReactNode }) {
   }, [firestore, user?.uid]);
 
   // Fetch farms data
-  const { data: farmsData, isLoading: isFarmsLoading } = useCollection<Farm>(farmsQuery);
+  const { data: farms, isLoading: isFarmsLoading } = useCollection<Farm>(farmsQuery);
 
-  // Memoized list of farms. Always an array.
-  const farms = useMemo(() => farmsData || [], [farmsData]);
-
-  // Create a stable JSON string representation of the farms array to use as a dependency.
-  const farmsJson = useMemo(() => JSON.stringify(farms), [farms]);
-
-  // Effect to manage the selected farm ID
+  // This is the crucial part that was causing the infinite loop.
+  // It now only runs when the loading state changes or the list of farms is updated from Firestore.
   useEffect(() => {
-    const currentFarms: Farm[] = JSON.parse(farmsJson);
-
+    // Wait until farms are loaded
     if (isFarmsLoading) {
       return;
     }
-
-    const currentSelectionIsValid = currentFarms.some(f => f.id === selectedFarmId);
     
-    // If we have farms, but the selection is not valid (or not set), pick the first farm.
-    if (currentFarms.length > 0 && !currentSelectionIsValid) {
-        setSelectedFarmId(currentFarms[0].id);
-    } 
-    // If we have no farms, ensure selection is cleared.
-    else if (currentFarms.length === 0 && selectedFarmId) {
+    const farmList = farms || [];
+
+    // Check if the currently selected farm is still in the list
+    const currentSelectionIsValid = farmList.some(f => f.id === selectedFarmId);
+
+    // If there is no selection or the selection is no longer valid...
+    if (!currentSelectionIsValid) {
+      if (farmList.length > 0) {
+        // ...and we have farms, select the first one.
+        setSelectedFarmId(farmList[0].id);
+      } else if (selectedFarmId !== null) {
+        // ...and we have NO farms, clear the selection.
         setSelectedFarmId(null);
+      }
     }
-  }, [farmsJson, isFarmsLoading, selectedFarmId]);
+  }, [isFarmsLoading, farms, selectedFarmId]); // Correctly depend on the data and its loading state.
 
   // Derive the selected farm object
   const selectedFarm = useMemo(() => {
-    if (!selectedFarmId || farms.length === 0) {
+    if (!selectedFarmId || !farms) {
       return null;
     }
     return farms.find(farm => farm.id === selectedFarmId) || null;
   }, [farms, selectedFarmId]);
-
 
   // Fetch weather data for the selected farm
   const fetchAppData = useCallback(async (location: string) => {
@@ -114,6 +112,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (selectedFarm?.location) {
       fetchAppData(selectedFarm.location);
+    } else {
+        setWeather(null);
+        setWeatherLoading(false);
     }
   }, [selectedFarm?.location, fetchAppData]);
 
@@ -128,6 +129,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
   };
 
   const isLoading = isUserLoading || isFarmsLoading || (!!selectedFarmId && isWeatherLoading);
+  
+  const farmList = farms || [];
 
   const value = {
     weather,
@@ -135,7 +138,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     isLoading,
     error,
     refetch: handleRefetch,
-    farms: farms,
+    farms: farmList,
     selectedFarm,
     selectedFarmId,
     setSelectedFarmId,
