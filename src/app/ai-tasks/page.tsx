@@ -384,9 +384,9 @@ export default function AiTasksPage() {
   const [isInitialSetup, setIsInitialSetup] = useState(false);
 
   const cropInfoDocRef = useMemoFirebase(() => {
-    if (!user || !selectedFarmId) return null;
+    if (!user?.uid || !selectedFarmId) return null;
     return doc(firestore, 'cropInfo', `${user.uid}_${selectedFarmId}`);
-  }, [firestore, user, selectedFarmId]);
+  }, [firestore, user?.uid, selectedFarmId]);
   
   const { data: cropInfo, isLoading: isCropInfoLoading } = useDoc<CropInfo>(cropInfoDocRef);
 

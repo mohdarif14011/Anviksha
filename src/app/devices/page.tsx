@@ -28,13 +28,13 @@ export default function DevicesPage() {
   const [isSheetOpen, setIsSheetOpen] = useState(false);
 
   const devicesQuery = useMemoFirebase(() => {
-    if (!user || !selectedFarmId) return null;
+    if (!user?.uid || !selectedFarmId) return null;
     return query(
       collection(firestore, 'devices'),
       where('userId', '==', user.uid),
       where('farmId', '==', selectedFarmId)
     );
-  }, [firestore, user, selectedFarmId]);
+  }, [firestore, user?.uid, selectedFarmId]);
 
   const { data: devices, isLoading } = useCollection<Device>(devicesQuery);
 

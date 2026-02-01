@@ -54,35 +54,30 @@ export function AppProvider({ children }: { children: ReactNode }) {
   }, [user, isUserLoading, auth]);
 
   const farmsQuery = useMemoFirebase(() => {
-    if (!user) return null;
+    if (!user?.uid) return null;
     return query(collection(firestore, 'farms'), where('userId', '==', user.uid));
-  }, [firestore, user]);
+  }, [firestore, user?.uid]);
 
-  const { data: farms, isLoading: isFarmsLoading } = useCollection<Farm>(farmsQuery);
+  const { data: farmsData, isLoading: isFarmsLoading } = useCollection<Farm>(farmsQuery);
+  const farms = useMemo(() => farmsData || [], [farmsData]);
 
   useEffect(() => {
-    // This effect manages the selected farm ID based on the available farms.
-    if (isFarmsLoading || !farms) {
-      return; // Wait until farms are loaded.
+    if (isFarmsLoading) {
+      return;
     }
 
     const selectedFarmExists = selectedFarmId && farms.some(f => f.id === selectedFarmId);
 
-    // Case 1: Initial load. No farm selected yet, but farms are available.
-    // Select the first farm in the list.
     if (!isInitialFarmSelectionDone.current && farms.length > 0) {
       setSelectedFarmId(farms[0].id);
       isInitialFarmSelectionDone.current = true;
-    }
-    // Case 2: A farm was selected, but it no longer exists in the list (e.g., deleted).
-    // Select the new first farm, or null if the list is now empty.
-    else if (selectedFarmId && !selectedFarmExists) {
+    } else if (selectedFarmId && !selectedFarmExists) {
       setSelectedFarmId(farms[0]?.id || null);
     }
   }, [farms, isFarmsLoading, selectedFarmId]);
 
   const selectedFarm = useMemo(() => {
-    if (!farms || !selectedFarmId) {
+    if (!selectedFarmId || farms.length === 0) {
       return null;
     }
     return farms.find(farm => farm.id === selectedFarmId) || null;
@@ -107,7 +102,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     if (selectedFarm?.location) {
       fetchAppData(selectedFarm.location);
     }
-  }, [selectedFarm, fetchAppData]);
+  }, [selectedFarm?.location, fetchAppData]);
 
   const handleRefetch = useCallback(() => {
     if (selectedFarm) {
@@ -119,7 +114,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     // This will be handled by Firestore listeners now
   };
 
-  const isLoading = isUserLoading || isFarmsLoading || isWeatherLoading;
+  const isLoading = isUserLoading || isFarmsLoading || (!!selectedFarmId && isWeatherLoading);
 
   const value = {
     weather,
@@ -127,7 +122,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     isLoading,
     error,
     refetch: handleRefetch,
-    farms: farms || [],
+    farms: farms,
     selectedFarm,
     selectedFarmId,
     setSelectedFarmId,
