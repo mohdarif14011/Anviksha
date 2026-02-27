@@ -32,7 +32,6 @@ interface AppContextType {
   selectedDevice: Device | null;
   selectedDeviceId: string | null;
   setSelectedDeviceId: (id: string | null) => void;
-  updateDeviceLocation: (deviceId: string, location: string) => void;
 }
 
 const AppContext = createContext<AppContextType | undefined>(undefined);
@@ -42,7 +41,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const firestore = useFirestore();
   const auth = useAuth();
   const [weather, setWeather] = useState<GetWeatherOutput | null>(null);
-  const [isWeatherLoading, setWeatherLoading] = useState(true);
+  const [isWeatherLoading, setWeatherLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [selectedDeviceId, setSelectedDeviceId] = useState<string | null>(null);
 
@@ -63,30 +62,22 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const { data: devices, isLoading: isDevicesLoading } = useCollection<Device>(devicesQuery);
 
   useEffect(() => {
-    // This effect ensures a device is always selected if available.
-    if (isDevicesLoading) {
-      return;
-    }
+    if (isDevicesLoading) return;
     
     const deviceList = devices || [];
-    const currentSelectionIsValid = deviceList.some(d => d.id === selectedDeviceId);
-
-    if (selectedDeviceId === null && deviceList.length > 0) {
-      // If no device is selected and there are devices, select the first one.
-      setSelectedDeviceId(deviceList[0].id);
-    } else if (selectedDeviceId !== null && !currentSelectionIsValid && deviceList.length > 0) {
-      // If the selected device is no longer valid (e.g., deleted), select the first one.
-      setSelectedDeviceId(deviceList[0].id);
-    } else if (deviceList.length === 0 && selectedDeviceId !== null) {
-      // If there are no devices, clear the selection.
-      setSelectedDeviceId(null);
+    if (deviceList.length > 0) {
+      if (!selectedDeviceId || !deviceList.some(d => d.id === selectedDeviceId)) {
+        setSelectedDeviceId(deviceList[0].id);
+      }
+    } else {
+      if (selectedDeviceId !== null) {
+        setSelectedDeviceId(null);
+      }
     }
   }, [isDevicesLoading, devices, selectedDeviceId]);
 
   const selectedDevice = useMemo(() => {
-    if (!selectedDeviceId || !devices) {
-      return null;
-    }
+    if (!selectedDeviceId || !devices) return null;
     return devices.find(device => device.id === selectedDeviceId) || null;
   }, [devices, selectedDeviceId]);
 
@@ -106,7 +97,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       setWeather(weatherData);
     } catch (e) {
       console.error(e);
-      setError('Failed to fetch app data.');
+      setError('Failed to fetch weather data.');
     } finally {
       setWeatherLoading(false);
     }
@@ -116,8 +107,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
     if (selectedDevice?.location) {
       fetchAppData(selectedDevice.location);
     } else {
-        setWeather(null);
-        setWeatherLoading(false);
+      setWeather(null);
+      setWeatherLoading(false);
     }
   }, [selectedDevice?.location, fetchAppData]);
 
@@ -127,11 +118,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
     }
   }, [fetchAppData, selectedDevice]);
 
-  const updateDeviceLocation = (deviceId: string, location: string) => {
-    // This will be handled by Firestore listeners now
-  };
-
-  const isLoading = isUserLoading || isDevicesLoading || (!!selectedDeviceId && (isWeatherLoading || isSensorDataLoading));
+  // Unified loading state
+  const isLoading = isUserLoading || isDevicesLoading || isWeatherLoading || isSensorDataLoading;
   
   const deviceList = devices || [];
 
@@ -145,7 +133,6 @@ export function AppProvider({ children }: { children: ReactNode }) {
     selectedDevice,
     selectedDeviceId,
     setSelectedDeviceId,
-    updateDeviceLocation,
   };
 
   return <AppContext.Provider value={value}>{children}</AppContext.Provider>;
